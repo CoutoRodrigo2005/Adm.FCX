@@ -15,13 +15,14 @@
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
+      --purple: #a855f7;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
     .container { max-width: 1200px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .nav-tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.15s; }
     .nav-tab:hover { color: var(--text); border-color: var(--accent); }
     .nav-tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
@@ -32,6 +33,8 @@
     button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     button.success { background: var(--green); color: #052e16; }
     button.danger-outline { background: transparent; color: var(--amber); border: 1px solid var(--amber); }
+    button.delete-outline { background: transparent; color: var(--red); border: 1px solid var(--red); }
+    button.sm { padding: 5px 10px; font-size: 0.8rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
     .card h3 { margin: 0 0 8px 0; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
@@ -41,6 +44,7 @@
     .val-red { color: var(--red); }
     .val-amber { color: var(--amber); }
     .val-accent { color: var(--accent); }
+    .val-purple { color: var(--purple); }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 0.8rem; color: var(--muted); }
@@ -51,8 +55,10 @@
     .badge-recebimento { background: rgba(34, 197, 94, 0.15); color: var(--green); }
     .badge-debito { background: rgba(239, 68, 68, 0.15); color: var(--red); }
     .badge-fatura { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-fixa { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
     .badge-pago { background: rgba(34, 197, 94, 0.2); color: var(--green); }
     .badge-pendente { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .badge-inativa { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
     .status-msg { font-size: 0.85rem; color: var(--accent); margin-top: 8px; }
     .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .pill { background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -72,7 +78,7 @@
     <header>
       <div>
         <h1>Controle Financeiro (Faturas Dia 05)</h1>
-        <small style="color: var(--muted);">Recebimentos, Débito à Vista e Faturas Unificadas (Crédito / Débito Parcelado)</small>
+        <small style="color: var(--muted);">Recebimentos, Débito à Vista, Contas Fixas e Faturas Unificadas (Crédito / Débito Parcelado)</small>
       </div>
       <div class="controls">
         <button class="secondary" onclick="carregarDados()">Atualizar Dados</button>
@@ -83,6 +89,7 @@
     <nav class="nav-tabs">
       <button type="button" class="nav-tab active" id="tabBtnVisaoGeral" onclick="mudarPagina('visaoGeral')">Visão Geral & Lançamentos</button>
       <button type="button" class="nav-tab" id="tabBtnFaturas" onclick="mudarPagina('faturas')">Faturas por Cartão / Conta</button>
+      <button type="button" class="nav-tab" id="tabBtnContasFixas" onclick="mudarPagina('contasFixas')">Contas Fixas (Dia 05)</button>
     </nav>
 
     <div id="statusMsg" class="status-msg" style="margin-bottom: 14px;"></div>
@@ -98,14 +105,14 @@
           <select id="filtroCartao">
             <option value="TODOS">Todos</option>
           </select>
-          <label for="filtroMes">Mês da Fatura (Dia 05):</label>
+          <label for="filtroMes">Mês de Referência (Dia 05):</label>
           <input type="month" id="filtroMes" />
         </div>
       </div>
 
       <div class="grid">
         <div class="card">
-          <h3>Total Fatura Atual</h3>
+          <h3>Total Fatura + Fixas Atual</h3>
           <div class="value val-accent" id="totalFaturaAtual">R$ 0,00</div>
           <div class="sub" id="subFaturaAtual">Vencimento 05/--/----</div>
         </div>
@@ -115,14 +122,14 @@
           <div class="sub">Pago no ato (descontado do Em Conta)</div>
         </div>
         <div class="card">
-          <h3>Total Próxima Fatura</h3>
+          <h3>Total Próximo Mês</h3>
           <div class="value val-amber" id="totalProximaFatura">R$ 0,00</div>
           <div class="sub" id="subProximaFatura">Próximo mês (05/--/----)</div>
         </div>
         <div class="card">
           <h3>Em Conta</h3>
           <div class="value val-green" id="totalEmConta">R$ 0,00</div>
-          <div class="sub">Recebimentos - Débitos - Faturas Pagas</div>
+          <div class="sub">Recebimentos - Débitos - Faturas/Fixas Pagas</div>
         </div>
       </div>
 
@@ -275,6 +282,105 @@
         </table>
       </div>
     </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA 3: CONTAS FIXAS (DIA 05)            -->
+    <!-- ========================================== -->
+    <div id="paginaContasFixas" style="display: none;">
+      <div class="card" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <strong>Contas Fixas Mensais (Sem Cartão • Vencimento Dia 05)</strong>
+          <div style="font-size: 0.8rem; color: var(--muted);">Contas recorrentes cobradas todo mês no dia 05 fora dos cartões (ex.: Internet, Aluguel, Água, Luz, Mensalidades)</div>
+        </div>
+        <div class="controls">
+          <label for="filtroMesFixas">Mês de Cobrança (Dia 05):</label>
+          <input type="month" id="filtroMesFixas" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Total Contas Fixas do Mês</h3>
+          <div class="value val-purple" id="fixasTotalMes">R$ 0,00</div>
+          <div class="sub" id="fixasSubVenc">Vencimento 05/--/----</div>
+        </div>
+        <div class="card">
+          <h3>Fixas Pendentes no Mês</h3>
+          <div class="value val-amber" id="fixasTotalPendente">R$ 0,00</div>
+          <div class="sub">Aguardando pagamento</div>
+        </div>
+        <div class="card">
+          <h3>Fixas Já Pagas no Mês</h3>
+          <div class="value val-green" id="fixasTotalPago">R$ 0,00</div>
+          <div class="sub">Descontado do Em Conta</div>
+        </div>
+        <div class="card">
+          <h3>Saldo Atual Em Conta</h3>
+          <div class="value val-green" id="fixasEmConta">R$ 0,00</div>
+          <div class="sub">Carteira global disponível</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-bottom: 12px;">Cadastrar Nova Conta Fixa</h3>
+        <form id="formContaFixa" class="form-grid">
+          <div class="form-group">
+            <label>Descrição da Conta</label>
+            <input type="text" id="fixaDescricao" placeholder="Ex: Internet WT Telecom, Aluguel, Academia..." required />
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <input type="text" id="fixaCategoria" placeholder="Ex: Moradia, Serviços, Assinaturas" required />
+          </div>
+          <div class="form-group">
+            <label>Valor Mensal (R$)</label>
+            <input type="number" id="fixaValor" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>Cobrar a partir de (Mês)</label>
+            <input type="month" id="fixaMesInicio" required />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button type="submit">Cadastrar Conta Fixa</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 id="tituloTabelaFixasMes">Cobranças Fixas do Mês Selecionado (Dia 05)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Origem</th>
+              <th>Valor</th>
+              <th>Vencimento</th>
+              <th>Status no Mês</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFixasMes"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Cadastro Geral de Contas Fixas Recorrentes</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Valor Mensal</th>
+              <th>Início da Cobrança</th>
+              <th>Situação</th>
+              <th>Gerenciar</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFixasCadastro"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -285,14 +391,18 @@
     let listaCartoes = [
       { id: "default-1", nome: "Conta Principal", dia_virada: 26 }
     ];
+    let listaContasFixas = [];
 
     (function init() {
       const hoje = new Date();
       document.getElementById("dataMovimento").valueAsDate = hoje;
       const compAtual = calcularCompetenciaFatura(hoje.toISOString().split("T")[0], 26, 0);
+      const mesAtualIso = hoje.toISOString().substring(0, 7);
 
       document.getElementById("filtroMes").value = compAtual;
       document.getElementById("filtroMesFaturas").value = compAtual;
+      document.getElementById("filtroMesFixas").value = compAtual;
+      document.getElementById("fixaMesInicio").value = mesAtualIso;
 
       document.getElementById("filtroMes").addEventListener("change", renderizar);
       document.getElementById("filtroCartao").addEventListener("change", renderizar);
@@ -300,6 +410,8 @@
       document.getElementById("filtroMesFaturas").addEventListener("change", renderizarPaginaFaturas);
       document.getElementById("filtroCartaoFaturas").addEventListener("change", renderizarPaginaFaturas);
       document.getElementById("filtroStatusFaturas").addEventListener("change", renderizarPaginaFaturas);
+
+      document.getElementById("filtroMesFixas").addEventListener("change", renderizarPaginaContasFixas);
 
       atualizarSelectCartoes();
       ajustarCamposFormulario();
@@ -309,20 +421,29 @@
     function mudarPagina(pagina) {
       const pag1 = document.getElementById("paginaVisaoGeral");
       const pag2 = document.getElementById("paginaFaturas");
+      const pag3 = document.getElementById("paginaContasFixas");
       const btn1 = document.getElementById("tabBtnVisaoGeral");
       const btn2 = document.getElementById("tabBtnFaturas");
+      const btn3 = document.getElementById("tabBtnContasFixas");
+
+      pag1.style.display = "none";
+      pag2.style.display = "none";
+      pag3.style.display = "none";
+      btn1.classList.remove("active");
+      btn2.classList.remove("active");
+      btn3.classList.remove("active");
 
       if (pagina === "faturas") {
-        pag1.style.display = "none";
         pag2.style.display = "block";
-        btn1.classList.remove("active");
         btn2.classList.add("active");
         renderizarPaginaFaturas();
+      } else if (pagina === "contasFixas") {
+        pag3.style.display = "block";
+        btn3.classList.add("active");
+        renderizarPaginaContasFixas();
       } else {
         pag1.style.display = "block";
-        pag2.style.display = "none";
         btn1.classList.add("active");
-        btn2.classList.remove("active");
         renderizar();
       }
     }
@@ -388,16 +509,6 @@
       }
     }
 
-    /**
-     * Regra para Fatura (Crédito / Débito Parcelado):
-     * - Quando diaVirada > 5 (ex.: vira dia 26):
-     *   - Compra até dia 26/11 -> fecha em novembro e vence dia 05/12 (+1 mês).
-     *   - Compra após dia 26/11 (ex.: 27/11) -> fecha em dezembro e vence dia 05/01 (+2 meses).
-     * - Quando diaVirada <= 5 (ex.: vira dia 03 e vence dia 05 do mesmo mês):
-     *   - Compra até dia 03/08 -> fecha em 03/08 e vence dia 05/08 (+0 meses).
-     *   - Compra após dia 03/08 (ex.: 18/08) -> fecha em 03/09 e vence dia 05/09 (+1 mês).
-     * - Parcelas seguintes somam +1 mês cada.
-     */
     function calcularCompetenciaFatura(dataStr, diaVirada, offsetMeses) {
       const [anoStr, mesStr, diaStr] = dataStr.split("-");
       let ano = parseInt(anoStr, 10);
@@ -405,8 +516,6 @@
       const dia = parseInt(diaStr, 10);
       const virada = parseInt(diaVirada, 10) || 26;
 
-      // Se a virada é após o dia 05 (ex.: dia 26), o pagamento do dia 05 ocorre no mês seguinte ao fechamento (+1).
-      // Se a virada é até o dia 05 (ex.: dia 03), o pagamento do dia 05 ocorre no próprio mês do fechamento (+0).
       if (virada > 5) {
         mes += 1;
       }
@@ -434,26 +543,69 @@
       return `${ano}-${String(mes).padStart(2, "0")}`;
     }
 
+    function normalizarCompetencia(val) {
+      const s = String(val || "");
+      return s.substring(0, 7);
+    }
+
+    function isContaFixaAtiva(cf) {
+      return cf.ativo === true || String(cf.ativo).toLowerCase() === "true" || String(cf.ativo) === "1" || String(cf.ativo).toLowerCase() === "sim";
+    }
+
+    // Gera as ocorrências das Contas Fixas para um determinado mês (YYYY-MM)
+    function obterFixasDoMes(mesCompetencia) {
+      const resultado = [];
+      listaContasFixas.forEach(cf => {
+        const mesInicio = normalizarCompetencia(cf.mes_inicio) || "2000-01";
+        if (mesCompetencia < mesInicio) return;
+
+        const registroId = `fixa-${cf.id}-${mesCompetencia}`;
+        const regPago = todosRegistros.find(r => String(r.id) === registroId);
+
+        // Se a conta fixa estiver pausada/inativa e não tiver sido paga neste mês, não cobra
+        if (!isContaFixaAtiva(cf) && !regPago) return;
+
+        const statusAtual = regPago ? String(regPago.status) : "Pendente";
+
+        resultado.push({
+          id: registroId,
+          conta_fixa_id: cf.id,
+          data_movimento: `${mesCompetencia}-05`,
+          descricao: cf.descricao,
+          categoria: cf.categoria,
+          cartao_conta: "Conta Fixa (Sem Cartão)",
+          tipo: "conta_fixa",
+          valor_total: parseFloat(cf.valor) || 0,
+          parcelas_total: 1,
+          parcela_atual: 1,
+          competencia_pagamento: mesCompetencia,
+          status: statusAtual
+        });
+      });
+      return resultado;
+    }
+
     function calcularSaldoGlobalEmConta(cartaoFiltro = "TODOS") {
       let totalRecebimentos = 0;
       let totalDebitosGlobais = 0;
-      let totalFaturasPagasGlobais = 0;
+      let totalPagosGlobais = 0;
 
       todosRegistros.forEach(r => {
         const val = parseFloat(r.valor_total) || 0;
-        const matchCartao = (cartaoFiltro === "TODOS" || r.cartao_conta === cartaoFiltro);
+        const isFixa = r.tipo === "conta_fixa";
+        const matchCartao = (cartaoFiltro === "TODOS" || isFixa || r.cartao_conta === cartaoFiltro);
         if (!matchCartao) return;
 
         if (r.tipo === "recebimento") {
           totalRecebimentos += val;
         } else if (r.tipo === "debito") {
           totalDebitosGlobais += val;
-        } else if (r.tipo === "fatura" && String(r.status).toLowerCase() === "pago") {
-          totalFaturasPagasGlobais += val;
+        } else if ((r.tipo === "fatura" || r.tipo === "conta_fixa") && String(r.status).toLowerCase() === "pago") {
+          totalPagosGlobais += val;
         }
       });
 
-      return totalRecebimentos - totalDebitosGlobais - totalFaturasPagasGlobais;
+      return totalRecebimentos - totalDebitosGlobais - totalPagosGlobais;
     }
 
     document.getElementById("formCartao").addEventListener("submit", async function(e) {
@@ -493,6 +645,153 @@
         statusEl.textContent = "Cartão adicionado localmente (configure APPS_SCRIPT_URL para salvar no Sheets).";
       }
     });
+
+    document.getElementById("formContaFixa").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      const descricao = document.getElementById("fixaDescricao").value.trim();
+      const categoria = document.getElementById("fixaCategoria").value.trim();
+      const valor = parseFloat(document.getElementById("fixaValor").value);
+      const mesInicio = document.getElementById("fixaMesInicio").value;
+
+      if (!descricao || !mesInicio || isNaN(valor)) return;
+
+      const novaFixa = {
+        id: "cf-" + Date.now(),
+        descricao: descricao,
+        categoria: categoria,
+        valor: valor,
+        mes_inicio: mesInicio,
+        ativo: true
+      };
+
+      listaContasFixas.push(novaFixa);
+      document.getElementById("formContaFixa").reset();
+      document.getElementById("fixaMesInicio").value = mesInicio;
+
+      renderizar();
+      renderizarPaginaContasFixas();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Salvando conta fixa na planilha...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "add_conta_fixa", conta_fixa: novaFixa })
+          });
+          statusEl.textContent = "Conta fixa cadastrada com sucesso!";
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao salvar conta fixa: " + err.message;
+        }
+      } else {
+        statusEl.textContent = "Conta fixa adicionada localmente (configure APPS_SCRIPT_URL para salvar no Sheets).";
+      }
+    });
+
+    async function alternarStatusContaFixa(cfId, novoAtivo) {
+      const statusEl = document.getElementById("statusMsg");
+      const cf = listaContasFixas.find(item => String(item.id) === String(cfId));
+      if (!cf) return;
+
+      cf.ativo = novoAtivo;
+      renderizar();
+      renderizarPaginaContasFixas();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Atualizando status da conta fixa...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "toggle_conta_fixa", id: cfId, ativo: novoAtivo })
+          });
+          statusEl.textContent = novoAtivo ? "Conta fixa reativada!" : "Conta fixa pausada!";
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao atualizar conta fixa: " + err.message;
+        }
+      }
+    }
+
+    async function excluirContaFixa(cfId) {
+      const statusEl = document.getElementById("statusMsg");
+      if (!confirm("Deseja remover esta conta fixa do cadastro recorrente? (Meses já marcados como Pagos continuarão no histórico).")) {
+        return;
+      }
+
+      listaContasFixas = listaContasFixas.filter(item => String(item.id) !== String(cfId));
+      renderizar();
+      renderizarPaginaContasFixas();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Removendo conta fixa da planilha...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delete_conta_fixa", id: cfId })
+          });
+          statusEl.textContent = "Conta fixa excluída!";
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao excluir conta fixa: " + err.message;
+        }
+      }
+    }
+
+    async function alterarPagamentoContaFixa(registroId, novoStatus) {
+      const statusEl = document.getElementById("statusMsg");
+      const mesFiltro = document.getElementById("filtroMesFixas").value;
+      const fixasMes = obterFixasDoMes(mesFiltro);
+      const itemFixa = fixasMes.find(f => f.id === registroId);
+
+      if (!itemFixa) return;
+
+      const idxExistente = todosRegistros.findIndex(r => String(r.id) === registroId);
+
+      if (novoStatus === "Pago") {
+        const novoReg = { ...itemFixa, status: "Pago" };
+        if (idxExistente !== -1) {
+          todosRegistros[idxExistente] = novoReg;
+        } else {
+          todosRegistros.push(novoReg);
+        }
+      } else {
+        if (idxExistente !== -1) {
+          todosRegistros.splice(idxExistente, 1);
+        }
+      }
+
+      renderizar();
+      renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = `Atualizando pagamento de "${itemFixa.descricao}"...`;
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "pagar_conta_fixa",
+              registro_id: registroId,
+              status: novoStatus,
+              item: { ...itemFixa, status: novoStatus }
+            })
+          });
+          statusEl.textContent = `Conta fixa marcada como ${novoStatus}!`;
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao registrar pagamento da conta fixa: " + err.message;
+        }
+      }
+    }
 
     document.getElementById("formGasto").addEventListener("submit", async function(e) {
       e.preventDefault();
@@ -566,6 +865,7 @@
       todosRegistros.push(...novosItens);
       renderizar();
       renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         try {
@@ -609,6 +909,7 @@
 
       renderizar();
       renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         statusEl.textContent = `Atualizando fatura de ${cartaoNome} na planilha...`;
@@ -632,16 +933,12 @@
       }
     }
 
-    function normalizarCompetencia(val) {
-      const s = String(val || "");
-      return s.substring(0, 7);
-    }
-
     async function carregarDados() {
       const statusEl = document.getElementById("statusMsg");
       if (!APPS_SCRIPT_URL.startsWith("http")) {
         renderizar();
         renderizarPaginaFaturas();
+        renderizarPaginaContasFixas();
         return;
       }
       statusEl.textContent = "Sincronizando dados...";
@@ -655,6 +952,9 @@
           listaCartoes = json.cartoes;
           atualizarSelectCartoes();
         }
+        if (json && Array.isArray(json.contas_fixas)) {
+          listaContasFixas = json.contas_fixas;
+        }
         statusEl.textContent = "Dados atualizados.";
         setTimeout(() => statusEl.textContent = "", 2000);
       } catch (err) {
@@ -662,6 +962,7 @@
       }
       renderizar();
       renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
     }
 
     function formatarMoeda(v) {
@@ -682,7 +983,9 @@
 
       const registrosTabela = [];
 
+      // 1. Lançamentos normais (Faturas de Cartão, Débitos e Recebimentos)
       todosRegistros.forEach(item => {
+        if (item.tipo === "conta_fixa") return; // Contas fixas são consolidadas via obterFixasDoMes para evitar duplicidade
         const val = parseFloat(item.valor_total) || 0;
         const comp = normalizarCompetencia(item.competencia_pagamento);
         const matchCartao = (cartaoFiltro === "TODOS" || item.cartao_conta === cartaoFiltro);
@@ -703,6 +1006,23 @@
           registrosTabela.push(item);
         }
       });
+
+      // 2. Contas Fixas do Mês Atual e Próximo Mês (vencimento dia 05, sem cartão)
+      if (cartaoFiltro === "TODOS") {
+        const fixasAtual = obterFixasDoMes(mesFiltro);
+        fixasAtual.forEach(fx => {
+          sumFaturaAtual += fx.valor_total;
+          if (String(fx.status).toLowerCase() !== "pago") {
+            sumFaturaAtualPendente += fx.valor_total;
+          }
+          registrosTabela.push(fx);
+        });
+
+        const fixasProximo = obterFixasDoMes(proximoMes);
+        fixasProximo.forEach(fx => {
+          sumProximaFatura += fx.valor_total;
+        });
+      }
 
       document.getElementById("totalFaturaAtual").textContent = formatarMoeda(sumFaturaAtual);
       document.getElementById("subFaturaAtual").textContent = `Vencimento 05/${mesFiltro.split("-").reverse().join("/")} • Pendente: ${formatarMoeda(sumFaturaAtualPendente)}`;
@@ -725,10 +1045,19 @@
         const tr = document.createElement("tr");
 
         let labelTipo = "Fatura";
-        if (item.tipo === "debito") labelTipo = "Débito";
-        if (item.tipo === "recebimento") labelTipo = "Recebimento";
+        let badgeClass = "badge-fatura";
+        if (item.tipo === "debito") {
+          labelTipo = "Débito";
+          badgeClass = "badge-debito";
+        } else if (item.tipo === "recebimento") {
+          labelTipo = "Recebimento";
+          badgeClass = "badge-recebimento";
+        } else if (item.tipo === "conta_fixa") {
+          labelTipo = "Conta Fixa";
+          badgeClass = "badge-fixa";
+        }
 
-        const refData = item.tipo === "fatura"
+        const refData = (item.tipo === "fatura" || item.tipo === "conta_fixa")
           ? `05/${comp.split("-").reverse().join("/")}`
           : String(item.data_movimento).split("T")[0];
 
@@ -740,8 +1069,8 @@
           <td><strong>${item.cartao_conta || "-"}</strong></td>
           <td>${item.descricao}</td>
           <td>${item.categoria}</td>
-          <td><span class="badge badge-${item.tipo}">${labelTipo}</span></td>
-          <td>${item.parcela_atual}/${item.parcelas_total}</td>
+          <td><span class="badge ${badgeClass}">${labelTipo}</span></td>
+          <td>${item.tipo === "conta_fixa" ? "Mensal" : `${item.parcela_atual}/${item.parcelas_total}`}</td>
           <td style="font-weight: 600; color: ${item.tipo === 'recebimento' ? 'var(--green)' : 'var(--text)'};">
             ${item.tipo === 'recebimento' ? '+ ' : ''}${formatarMoeda(val)}
           </td>
@@ -921,6 +1250,94 @@
         `;
         tbodyDet.appendChild(tr);
       });
+    }
+
+    function renderizarPaginaContasFixas() {
+      const mesFiltro = document.getElementById("filtroMesFixas").value;
+      const vencimentoFormatado = `05/${mesFiltro.split("-").reverse().join("/")}`;
+      const saldoEmContaGlobal = calcularSaldoGlobalEmConta("TODOS");
+
+      const fixasMes = obterFixasDoMes(mesFiltro);
+
+      let sumGeral = 0;
+      let sumPendente = 0;
+      let sumPago = 0;
+
+      fixasMes.forEach(fx => {
+        sumGeral += fx.valor_total;
+        if (String(fx.status).toLowerCase() === "pago") {
+          sumPago += fx.valor_total;
+        } else {
+          sumPendente += fx.valor_total;
+        }
+      });
+
+      document.getElementById("fixasTotalMes").textContent = formatarMoeda(sumGeral);
+      document.getElementById("fixasSubVenc").textContent = `Vencimento ${vencimentoFormatado}`;
+      document.getElementById("fixasTotalPendente").textContent = formatarMoeda(sumPendente);
+      document.getElementById("fixasTotalPago").textContent = formatarMoeda(sumPago);
+
+      const elEmConta = document.getElementById("fixasEmConta");
+      elEmConta.textContent = formatarMoeda(saldoEmContaGlobal);
+      elEmConta.className = "value " + (saldoEmContaGlobal >= 0 ? "val-green" : "val-red");
+
+      document.getElementById("tituloTabelaFixasMes").textContent = `Cobranças Fixas de ${vencimentoFormatado} (Sem Cartão)`;
+
+      const tbodyMes = document.getElementById("tabelaFixasMes");
+      tbodyMes.innerHTML = "";
+
+      if (fixasMes.length === 0) {
+        tbodyMes.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Nenhuma conta fixa programada para ${vencimentoFormatado}.</td></tr>`;
+      } else {
+        fixasMes.forEach(fx => {
+          const isPago = String(fx.status).toLowerCase() === "pago";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${fx.descricao}</strong></td>
+            <td>${fx.categoria}</td>
+            <td><span class="badge badge-fixa">Sem Cartão</span></td>
+            <td style="font-weight: 600;">${formatarMoeda(fx.valor_total)}</td>
+            <td>${vencimentoFormatado}</td>
+            <td><span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${fx.status}</span></td>
+            <td>
+              ${isPago
+                ? `<button type="button" class="danger-outline sm" onclick="alterarPagamentoContaFixa('${fx.id}', 'Pendente')">Estornar Pagamento</button>`
+                : `<button type="button" class="success sm" onclick="alterarPagamentoContaFixa('${fx.id}', 'Pago')">Marcar como Paga</button>`
+              }
+            </td>
+          `;
+          tbodyMes.appendChild(tr);
+        });
+      }
+
+      const tbodyCadastro = document.getElementById("tabelaFixasCadastro");
+      tbodyCadastro.innerHTML = "";
+
+      if (listaContasFixas.length === 0) {
+        tbodyCadastro.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Nenhuma conta fixa cadastrada ainda. Use o formulário acima para adicionar.</td></tr>`;
+      } else {
+        listaContasFixas.forEach(cf => {
+          const ativa = isContaFixaAtiva(cf);
+          const mesIniFmt = normalizarCompetencia(cf.mes_inicio).split("-").reverse().join("/");
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${cf.descricao}</strong></td>
+            <td>${cf.categoria}</td>
+            <td style="font-weight: 600;">${formatarMoeda(cf.valor)}</td>
+            <td>05/${mesIniFmt}</td>
+            <td><span class="badge ${ativa ? 'badge-pago' : 'badge-inativa'}">${ativa ? 'Ativa' : 'Pausada'}</span></td>
+            <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="secondary sm" onclick="alternarStatusContaFixa('${cf.id}', ${!ativa})">
+                ${ativa ? 'Pausar' : 'Reativar'}
+              </button>
+              <button type="button" class="delete-outline sm" onclick="excluirContaFixa('${cf.id}')">
+                Excluir
+              </button>
+            </td>
+          `;
+          tbodyCadastro.appendChild(tr);
+        });
+      }
     }
   </script>
 </body>
