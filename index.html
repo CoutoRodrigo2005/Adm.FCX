@@ -18,148 +18,262 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 1150px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .nav-tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.15s; }
+    .nav-tab:hover { color: var(--text); border-color: var(--accent); }
+    .nav-tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     input, select, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
     button { background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; border: none; }
     button:hover { opacity: 0.9; }
     button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    button.success { background: var(--green); color: #052e16; }
+    button.danger-outline { background: transparent; color: var(--amber); border: 1px solid var(--amber); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .card h3 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
-    .card .value { font-size: 1.6rem; font-weight: 700; }
+    .card h3 { margin: 0 0 8px 0; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .card .value { font-size: 1.65rem; font-weight: 700; }
+    .card .sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .val-green { color: var(--green); }
+    .val-red { color: var(--red); }
+    .val-amber { color: var(--amber); }
+    .val-accent { color: var(--accent); }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 0.8rem; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
     th { color: var(--muted); font-weight: 600; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-    .badge-debito { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    .badge-debito_parcelado { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .badge-credito { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+    .badge-recebimento { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-debito { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .badge-fatura { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-pago { background: rgba(34, 197, 94, 0.2); color: var(--green); }
+    .badge-pendente { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
     .status-msg { font-size: 0.85rem; color: var(--accent); margin-top: 8px; }
     .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--muted); }
+    .pill { background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
     .pill strong { color: var(--text); }
+    .faturas-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .fatura-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .fatura-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .fatura-card-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .fatura-card-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .fatura-card-valores { display: flex; flex-direction: column; gap: 4px; background: rgba(15, 23, 42, 0.5); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .fatura-card-row { display: flex; justify-content: space-between; font-size: 0.85rem; }
+    .fatura-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Controle de Gastos (Dia de Pagamento: 05)</h1>
-        <small style="color: var(--muted);">Base sincronizada com Google Sheets • Virada personalizada por Cartão/Conta</small>
+        <h1>Controle Financeiro (Faturas Dia 05)</h1>
+        <small style="color: var(--muted);">Recebimentos, Débito à Vista e Faturas Unificadas (Crédito / Débito Parcelado)</small>
       </div>
       <div class="controls">
-        <label for="filtroCartao">Cartão/Conta:</label>
-        <select id="filtroCartao">
-          <option value="TODOS">Todos</option>
-        </select>
-        <label for="filtroMes">Competência (Pgto dia 05):</label>
-        <input type="month" id="filtroMes" />
-        <button class="secondary" onclick="carregarDados()">Atualizar</button>
+        <button class="secondary" onclick="carregarDados()">Atualizar Dados</button>
       </div>
     </header>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Total do Mês (Dia 05)</h3>
-        <div class="value" id="totalMes">R$ 0,00</div>
+    <!-- Navegação entre Páginas -->
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" id="tabBtnVisaoGeral" onclick="mudarPagina('visaoGeral')">Visão Geral & Lançamentos</button>
+      <button type="button" class="nav-tab" id="tabBtnFaturas" onclick="mudarPagina('faturas')">Faturas por Cartão / Conta</button>
+    </nav>
+
+    <div id="statusMsg" class="status-msg" style="margin-bottom: 14px;"></div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA 1: VISÃO GERAL & LANÇAMENTOS        -->
+    <!-- ========================================== -->
+    <div id="paginaVisaoGeral">
+      <div class="card" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <strong>Filtros da Visão Geral</strong>
+        <div class="controls">
+          <label for="filtroCartao">Cartão/Conta:</label>
+          <select id="filtroCartao">
+            <option value="TODOS">Todos</option>
+          </select>
+          <label for="filtroMes">Mês da Fatura (Dia 05):</label>
+          <input type="month" id="filtroMes" />
+        </div>
       </div>
-      <div class="card">
-        <h3>Débito à Vista</h3>
-        <div class="value" id="totalDebito">R$ 0,00</div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Total Fatura Atual</h3>
+          <div class="value val-accent" id="totalFaturaAtual">R$ 0,00</div>
+          <div class="sub" id="subFaturaAtual">Vencimento 05/--/----</div>
+        </div>
+        <div class="card">
+          <h3>Total Débito</h3>
+          <div class="value val-red" id="totalDebito">R$ 0,00</div>
+          <div class="sub">Pago no ato (descontado do Em Conta)</div>
+        </div>
+        <div class="card">
+          <h3>Total Próxima Fatura</h3>
+          <div class="value val-amber" id="totalProximaFatura">R$ 0,00</div>
+          <div class="sub" id="subProximaFatura">Próximo mês (05/--/----)</div>
+        </div>
+        <div class="card">
+          <h3>Em Conta</h3>
+          <div class="value val-green" id="totalEmConta">R$ 0,00</div>
+          <div class="sub">Recebimentos - Débitos - Faturas Pagas</div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Débito Parcelado</h3>
-        <div class="value" id="totalDebitoParcelado">R$ 0,00</div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-bottom: 12px;">Cartões / Contas (Dia de Virada)</h3>
+        <form id="formCartao" class="form-grid">
+          <div class="form-group">
+            <label>Nome do Cartão ou Conta</label>
+            <input type="text" id="nomeCartao" placeholder="Ex: Nubank, Inter, Cartão 1" required />
+          </div>
+          <div class="form-group">
+            <label>Dia de Virada (1 a 31)</label>
+            <input type="number" id="diaVirada" min="1" max="31" value="26" required />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button type="submit" class="secondary">Adicionar Cartão/Conta</button>
+          </div>
+        </form>
+        <div id="listaCartoesPills" class="pill-list"></div>
       </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-bottom: 12px;">Novo Movimento</h3>
+        <form id="formGasto" class="form-grid">
+          <div class="form-group">
+            <label>Data do Movimento</label>
+            <input type="date" id="dataMovimento" required />
+          </div>
+          <div class="form-group">
+            <label>Tipo de Movimento</label>
+            <select id="tipo" onchange="ajustarCamposFormulario()">
+              <option value="fatura">Fatura (Crédito / Débito Parcelado)</option>
+              <option value="debito">Débito (À vista - desconta na hora)</option>
+              <option value="recebimento">Recebimento (Entrada em conta)</option>
+            </select>
+          </div>
+          <div class="form-group" id="grupoCartao">
+            <label>Cartão / Conta</label>
+            <select id="cartaoConta"></select>
+          </div>
+          <div class="form-group">
+            <label>Descrição</label>
+            <input type="text" id="descricao" placeholder="Ex: Salário, Mercado, Monitor..." required />
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <input type="text" id="categoria" placeholder="Ex: Renda, Alimentação, Lazer" required />
+          </div>
+          <div class="form-group">
+            <label>Valor Total (R$)</label>
+            <input type="number" id="valorTotal" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group" id="grupoParcelas">
+            <label>Qtd. Parcelas</label>
+            <input type="number" id="parcelas" min="1" max="48" value="1" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button type="submit">Salvar Movimento</button>
+          </div>
+        </form>
+      </div>
+
       <div class="card">
-        <h3>Crédito (Fatura)</h3>
-        <div class="value" id="totalCredito">R$ 0,00</div>
+        <h3>Movimentos da Competência Selecionada</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cartão/Conta</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Tipo</th>
+              <th>Parcela</th>
+              <th>Valor</th>
+              <th>Vencimento / Ref.</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCorpo"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 24px;">
-      <h3 style="margin-bottom: 12px;">Cadastrar Cartão / Conta (Dia de Virada)</h3>
-      <form id="formCartao" class="form-grid">
-        <div class="form-group">
-          <label>Nome do Cartão ou Conta</label>
-          <input type="text" id="nomeCartao" placeholder="Ex: Nubank, Inter, Cartão 1" required />
+    <!-- ========================================== -->
+    <!-- PÁGINA 2: FATURAS POR CARTÃO / CONTA       -->
+    <!-- ========================================== -->
+    <div id="paginaFaturas" style="display: none;">
+      <div class="card" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <strong>Faturas por Cartão / Conta</strong>
+          <div style="font-size: 0.8rem; color: var(--muted);">Pagamento sempre no dia 05 • Marque cada fatura como paga para descontar do Em Conta</div>
         </div>
-        <div class="form-group">
-          <label>Dia de Virada (1 a 31)</label>
-          <input type="number" id="diaVirada" min="1" max="31" value="26" required />
-        </div>
-        <div class="form-group" style="justify-content: flex-end;">
-          <button type="submit" class="secondary">Adicionar Cartão/Conta</button>
-        </div>
-      </form>
-      <div id="listaCartoesPills" class="pill-list"></div>
-    </div>
-
-    <div class="card" style="margin-bottom: 24px;">
-      <h3 style="margin-bottom: 12px;">Novo Movimento</h3>
-      <form id="formGasto" class="form-grid">
-        <div class="form-group">
-          <label>Data do Movimento</label>
-          <input type="date" id="dataMovimento" required />
-        </div>
-        <div class="form-group">
-          <label>Cartão / Conta</label>
-          <select id="cartaoConta" required></select>
-        </div>
-        <div class="form-group">
-          <label>Descrição</label>
-          <input type="text" id="descricao" placeholder="Ex: Mercado, Monitor..." required />
-        </div>
-        <div class="form-group">
-          <label>Categoria</label>
-          <input type="text" id="categoria" placeholder="Ex: Alimentação, Lazer" required />
-        </div>
-        <div class="form-group">
-          <label>Tipo</label>
-          <select id="tipo" onchange="toggleParcelas()">
-            <option value="debito">Débito</option>
-            <option value="debito_parcelado">Débito Parcelado</option>
-            <option value="credito">Crédito</option>
+        <div class="controls">
+          <label for="filtroMesFaturas">Vencimento (Dia 05):</label>
+          <input type="month" id="filtroMesFaturas" />
+          <label for="filtroCartaoFaturas">Cartão/Conta:</label>
+          <select id="filtroCartaoFaturas">
+            <option value="TODOS">Todos</option>
+          </select>
+          <label for="filtroStatusFaturas">Status:</label>
+          <select id="filtroStatusFaturas">
+            <option value="TODOS">Todos</option>
+            <option value="Pendente">Pendentes</option>
+            <option value="Pago">Pagas</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Valor Total (R$)</label>
-          <input type="number" id="valorTotal" step="0.01" min="0.01" placeholder="0.00" required />
-        </div>
-        <div class="form-group" id="grupoParcelas" style="display: none;">
-          <label>Qtd. Parcelas</label>
-          <input type="number" id="parcelas" min="1" max="48" value="1" />
-        </div>
-        <div class="form-group" style="justify-content: flex-end;">
-          <button type="submit">Salvar Movimento</button>
-        </div>
-      </form>
-      <div id="statusMsg" class="status-msg"></div>
-    </div>
+      </div>
 
-    <div class="card">
-      <h3>Movimentos da Competência Selecionada</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Data Compra</th>
-            <th>Cartão/Conta</th>
-            <th>Descrição</th>
-            <th>Categoria</th>
-            <th>Tipo</th>
-            <th>Parcela</th>
-            <th>Valor da Parcela</th>
-            <th>Pgto (Dia 05)</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaCorpo"></tbody>
-      </table>
+      <div class="grid">
+        <div class="card">
+          <h3>Total das Faturas Filtradas</h3>
+          <div class="value val-accent" id="fatPageTotalGeral">R$ 0,00</div>
+          <div class="sub" id="fatPageSubVenc">Vencimento 05/--/----</div>
+        </div>
+        <div class="card">
+          <h3>Total Pendente a Pagar</h3>
+          <div class="value val-amber" id="fatPageTotalPendente">R$ 0,00</div>
+          <div class="sub">Aguardando pagamento</div>
+        </div>
+        <div class="card">
+          <h3>Total Já Pago</h3>
+          <div class="value val-green" id="fatPageTotalPago">R$ 0,00</div>
+          <div class="sub">Já descontado do Em Conta</div>
+        </div>
+        <div class="card">
+          <h3>Saldo Atual Em Conta</h3>
+          <div class="value val-green" id="fatPageEmConta">R$ 0,00</div>
+          <div class="sub">Carteira global disponível</div>
+        </div>
+      </div>
+
+      <div id="gridFaturasCartoes" class="faturas-cards-grid"></div>
+
+      <div class="card">
+        <h3>Detalhamento dos Lançamentos das Faturas</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Data Compra</th>
+              <th>Cartão/Conta (Virada)</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Parcela</th>
+              <th>Valor Parcela</th>
+              <th>Vencimento</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFaturasDetalhe"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -175,79 +289,122 @@
     (function init() {
       const hoje = new Date();
       document.getElementById("dataMovimento").valueAsDate = hoje;
-      const compAtual = calcularCompetencia(hoje.toISOString().split("T")[0], 26, 0);
+      const compAtual = calcularCompetenciaFatura(hoje.toISOString().split("T")[0], 26, 0);
+
       document.getElementById("filtroMes").value = compAtual;
+      document.getElementById("filtroMesFaturas").value = compAtual;
+
       document.getElementById("filtroMes").addEventListener("change", renderizar);
       document.getElementById("filtroCartao").addEventListener("change", renderizar);
+
+      document.getElementById("filtroMesFaturas").addEventListener("change", renderizarPaginaFaturas);
+      document.getElementById("filtroCartaoFaturas").addEventListener("change", renderizarPaginaFaturas);
+      document.getElementById("filtroStatusFaturas").addEventListener("change", renderizarPaginaFaturas);
+
       atualizarSelectCartoes();
+      ajustarCamposFormulario();
       carregarDados();
     })();
 
-    function toggleParcelas() {
-      const tipo = document.getElementById("tipo").value;
-      const grupo = document.getElementById("grupoParcelas");
-      if (tipo === "debito_parcelado" || tipo === "credito") {
-        grupo.style.display = "flex";
+    function mudarPagina(pagina) {
+      const pag1 = document.getElementById("paginaVisaoGeral");
+      const pag2 = document.getElementById("paginaFaturas");
+      const btn1 = document.getElementById("tabBtnVisaoGeral");
+      const btn2 = document.getElementById("tabBtnFaturas");
+
+      if (pagina === "faturas") {
+        pag1.style.display = "none";
+        pag2.style.display = "block";
+        btn1.classList.remove("active");
+        btn2.classList.add("active");
+        renderizarPaginaFaturas();
       } else {
-        grupo.style.display = "none";
+        pag1.style.display = "block";
+        pag2.style.display = "none";
+        btn1.classList.add("active");
+        btn2.classList.remove("active");
+        renderizar();
+      }
+    }
+
+    function ajustarCamposFormulario() {
+      const tipo = document.getElementById("tipo").value;
+      const grupoParcelas = document.getElementById("grupoParcelas");
+      const grupoCartao = document.getElementById("grupoCartao");
+
+      if (tipo === "fatura") {
+        grupoParcelas.style.display = "flex";
+        grupoCartao.style.display = "flex";
+      } else {
+        grupoParcelas.style.display = "none";
         document.getElementById("parcelas").value = 1;
+        grupoCartao.style.display = "flex";
       }
     }
 
     function atualizarSelectCartoes() {
       const selForm = document.getElementById("cartaoConta");
-      const selFiltro = document.getElementById("filtroCartao");
+      const selFiltro1 = document.getElementById("filtroCartao");
+      const selFiltro2 = document.getElementById("filtroCartaoFaturas");
       const pills = document.getElementById("listaCartoesPills");
 
-      const valAtualFiltro = selFiltro.value;
+      const valAtual1 = selFiltro1.value;
+      const valAtual2 = selFiltro2.value;
+
       selForm.innerHTML = "";
-      selFiltro.innerHTML = '<option value="TODOS">Todos</option>';
+      selFiltro1.innerHTML = '<option value="TODOS">Todos</option>';
+      selFiltro2.innerHTML = '<option value="TODOS">Todos</option>';
       pills.innerHTML = "";
 
       listaCartoes.forEach(c => {
+        const diaV = String(c.dia_virada).padStart(2, "0");
+
         const opt1 = document.createElement("option");
         opt1.value = c.nome;
-        opt1.textContent = `${c.nome} (Vira dia ${String(c.dia_virada).padStart(2, "0")})`;
+        opt1.textContent = `${c.nome} (Vira dia ${diaV})`;
         selForm.appendChild(opt1);
 
         const opt2 = document.createElement("option");
         opt2.value = c.nome;
         opt2.textContent = c.nome;
-        selFiltro.appendChild(opt2);
+        selFiltro1.appendChild(opt2);
+
+        const opt3 = document.createElement("option");
+        opt3.value = c.nome;
+        opt3.textContent = `${c.nome} (Virada dia ${diaV})`;
+        selFiltro2.appendChild(opt3);
 
         const pill = document.createElement("span");
         pill.className = "pill";
-        pill.innerHTML = `<strong>${c.nome}</strong> • Virada dia ${String(c.dia_virada).padStart(2, "0")}`;
+        pill.innerHTML = `<strong>${c.nome}</strong> • Virada dia ${diaV}`;
         pills.appendChild(pill);
       });
 
-      if ([...selFiltro.options].some(o => o.value === valAtualFiltro)) {
-        selFiltro.value = valAtualFiltro;
+      if ([...selFiltro1.options].some(o => o.value === valAtual1)) {
+        selFiltro1.value = valAtual1;
+      }
+      if ([...selFiltro2.options].some(o => o.value === valAtual2)) {
+        selFiltro2.value = valAtual2;
       }
     }
 
     /**
-     * Regra de Virada Personalizada por Cartão/Conta + Pagamento dia 05 do mês seguinte:
-     * Ex.: Cartão vira dia 26:
-     * - Compra até dia 26/11 (inclusive) -> mes + 1 -> cobrado em 05/12.
-     * - Compra após dia 26/11 (ex.: 27/11) -> mes + 2 -> cobrado em 05/01.
+     * Regra para Fatura (Crédito / Débito Parcelado):
+     * - Compra até o dia de virada (inclusive) -> vence dia 05 do mês seguinte (+1).
+     * - Compra após o dia de virada -> vence dia 05 do mês subsequente (+2).
      * - Parcelas seguintes somam +1 mês cada.
      */
-    function calcularCompetencia(dataStr, diaVirada, offsetMeses) {
+    function calcularCompetenciaFatura(dataStr, diaVirada, offsetMeses) {
       const [anoStr, mesStr, diaStr] = dataStr.split("-");
       let ano = parseInt(anoStr, 10);
-      let mes = parseInt(mesStr, 10); // 1 a 12
+      let mes = parseInt(mesStr, 10);
       const dia = parseInt(diaStr, 10);
       const virada = parseInt(diaVirada, 10) || 26;
 
-      // Toda fatura fechada no mês é paga no dia 05 do mês seguinte (+1)
       mes += 1;
-
-      // Se comprou após o dia de virada, já entra na fatura do ciclo seguinte (+1)
       if (dia > virada) {
         mes += 1;
       }
-
       mes += offsetMeses;
 
       while (mes > 12) {
@@ -255,6 +412,39 @@
         ano += 1;
       }
       return `${ano}-${String(mes).padStart(2, "0")}`;
+    }
+
+    function obterProximoMes(anoMesStr) {
+      const [anoStr, mesStr] = anoMesStr.split("-");
+      let ano = parseInt(anoStr, 10);
+      let mes = parseInt(mesStr, 10) + 1;
+      if (mes > 12) {
+        mes = 1;
+        ano += 1;
+      }
+      return `${ano}-${String(mes).padStart(2, "0")}`;
+    }
+
+    function calcularSaldoGlobalEmConta(cartaoFiltro = "TODOS") {
+      let totalRecebimentos = 0;
+      let totalDebitosGlobais = 0;
+      let totalFaturasPagasGlobais = 0;
+
+      todosRegistros.forEach(r => {
+        const val = parseFloat(r.valor_total) || 0;
+        const matchCartao = (cartaoFiltro === "TODOS" || r.cartao_conta === cartaoFiltro);
+        if (!matchCartao) return;
+
+        if (r.tipo === "recebimento") {
+          totalRecebimentos += val;
+        } else if (r.tipo === "debito") {
+          totalDebitosGlobais += val;
+        } else if (r.tipo === "fatura" && String(r.status).toLowerCase() === "pago") {
+          totalFaturasPagasGlobais += val;
+        }
+      });
+
+      return totalRecebimentos - totalDebitosGlobais - totalFaturasPagasGlobais;
     }
 
     document.getElementById("formCartao").addEventListener("submit", async function(e) {
@@ -298,15 +488,15 @@
     document.getElementById("formGasto").addEventListener("submit", async function(e) {
       e.preventDefault();
       const statusEl = document.getElementById("statusMsg");
-      statusEl.textContent = "Processando lançamentos...";
+      statusEl.textContent = "Processando lançamento...";
 
       const dataMovimento = document.getElementById("dataMovimento").value;
-      const cartaoNome = document.getElementById("cartaoConta").value;
+      const tipo = document.getElementById("tipo").value;
+      const cartaoNome = document.getElementById("cartaoConta").value || "Carteira";
       const descricao = document.getElementById("descricao").value.trim();
       const categoria = document.getElementById("categoria").value.trim();
-      const tipo = document.getElementById("tipo").value;
       const valorTotal = parseFloat(document.getElementById("valorTotal").value);
-      const qtdParcelas = tipo === "debito" ? 1 : parseInt(document.getElementById("parcelas").value, 10) || 1;
+      const qtdParcelas = tipo === "fatura" ? (parseInt(document.getElementById("parcelas").value, 10) || 1) : 1;
 
       const cartaoObj = listaCartoes.find(c => c.nome === cartaoNome);
       const diaVirada = cartaoObj ? parseInt(cartaoObj.dia_virada, 10) : 26;
@@ -315,25 +505,58 @@
       const baseId = Date.now();
       const novosItens = [];
 
-      for (let i = 0; i < qtdParcelas; i++) {
-        const comp = calcularCompetencia(dataMovimento, diaVirada, i);
+      if (tipo === "fatura") {
+        for (let i = 0; i < qtdParcelas; i++) {
+          const comp = calcularCompetenciaFatura(dataMovimento, diaVirada, i);
+          novosItens.push({
+            id: `${baseId}-${i + 1}`,
+            data_movimento: dataMovimento,
+            descricao: descricao,
+            categoria: categoria,
+            cartao_conta: cartaoNome,
+            tipo: "fatura",
+            valor_total: valorParcela,
+            parcelas_total: qtdParcelas,
+            parcela_atual: i + 1,
+            competencia_pagamento: comp,
+            status: "Pendente"
+          });
+        }
+      } else if (tipo === "debito") {
+        const compImediata = dataMovimento.substring(0, 7);
         novosItens.push({
-          id: `${baseId}-${i + 1}`,
+          id: `${baseId}-1`,
           data_movimento: dataMovimento,
           descricao: descricao,
           categoria: categoria,
           cartao_conta: cartaoNome,
-          tipo: tipo,
-          valor_total: valorParcela,
-          parcelas_total: qtdParcelas,
-          parcela_atual: i + 1,
-          competencia_pagamento: comp,
-          status: "Pendente"
+          tipo: "debito",
+          valor_total: valorTotal,
+          parcelas_total: 1,
+          parcela_atual: 1,
+          competencia_pagamento: compImediata,
+          status: "Pago"
+        });
+      } else {
+        const compImediata = dataMovimento.substring(0, 7);
+        novosItens.push({
+          id: `${baseId}-1`,
+          data_movimento: dataMovimento,
+          descricao: descricao,
+          categoria: categoria,
+          cartao_conta: cartaoNome,
+          tipo: "recebimento",
+          valor_total: valorTotal,
+          parcelas_total: 1,
+          parcela_atual: 1,
+          competencia_pagamento: compImediata,
+          status: "Recebido"
         });
       }
 
       todosRegistros.push(...novosItens);
       renderizar();
+      renderizarPaginaFaturas();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         try {
@@ -346,8 +569,9 @@
           statusEl.textContent = "Movimento salvo na planilha com sucesso!";
           document.getElementById("formGasto").reset();
           document.getElementById("dataMovimento").value = dataMovimento;
+          document.getElementById("tipo").value = tipo;
           document.getElementById("cartaoConta").value = cartaoNome;
-          toggleParcelas();
+          ajustarCamposFormulario();
           setTimeout(carregarDados, 1500);
         } catch (err) {
           statusEl.textContent = "Erro ao enviar para o Sheets: " + err.message;
@@ -357,10 +581,58 @@
       }
     });
 
+    async function alterarStatusFaturaCartao(cartaoNome, mesCompetencia, novoStatus) {
+      const statusEl = document.getElementById("statusMsg");
+      const acaoTexto = novoStatus === "Pago"
+        ? "marcar como PAGA (descontando o valor do Em Conta)"
+        : "REABRIR (estornando o valor para o Em Conta)";
+
+      if (!confirm(`Deseja ${acaoTexto} a fatura de "${cartaoNome}" com vencimento em 05/${mesCompetencia.split("-").reverse().join("/")}?`)) {
+        return;
+      }
+
+      todosRegistros.forEach(r => {
+        const comp = normalizarCompetencia(r.competencia_pagamento);
+        if (r.tipo === "fatura" && comp === mesCompetencia && r.cartao_conta === cartaoNome) {
+          r.status = novoStatus;
+        }
+      });
+
+      renderizar();
+      renderizarPaginaFaturas();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = `Atualizando fatura de ${cartaoNome} na planilha...`;
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "pagar_fatura",
+              cartao_conta: cartaoNome,
+              competencia_pagamento: mesCompetencia,
+              status: novoStatus
+            })
+          });
+          statusEl.textContent = `Fatura de ${cartaoNome} marcada como ${novoStatus}!`;
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao atualizar fatura: " + err.message;
+        }
+      }
+    }
+
+    function normalizarCompetencia(val) {
+      const s = String(val || "");
+      return s.substring(0, 7);
+    }
+
     async function carregarDados() {
       const statusEl = document.getElementById("statusMsg");
       if (!APPS_SCRIPT_URL.startsWith("http")) {
         renderizar();
+        renderizarPaginaFaturas();
         return;
       }
       statusEl.textContent = "Sincronizando dados...";
@@ -380,6 +652,7 @@
         statusEl.textContent = "Falha ao sincronizar: " + err.message;
       }
       renderizar();
+      renderizarPaginaFaturas();
     }
 
     function formatarMoeda(v) {
@@ -388,27 +661,71 @@
 
     function renderizar() {
       const mesFiltro = document.getElementById("filtroMes").value;
+      const proximoMes = obterProximoMes(mesFiltro);
       const cartaoFiltro = document.getElementById("filtroCartao").value;
 
-      const filtrados = todosRegistros.filter(r => {
-        const matchMes = String(r.competencia_pagamento).startsWith(mesFiltro);
-        const matchCartao = cartaoFiltro === "TODOS" || r.cartao_conta === cartaoFiltro;
-        return matchMes && matchCartao;
+      const saldoEmConta = calcularSaldoGlobalEmConta(cartaoFiltro);
+
+      let sumFaturaAtual = 0;
+      let sumFaturaAtualPendente = 0;
+      let sumDebitoMes = 0;
+      let sumProximaFatura = 0;
+
+      const registrosTabela = [];
+
+      todosRegistros.forEach(item => {
+        const val = parseFloat(item.valor_total) || 0;
+        const comp = normalizarCompetencia(item.competencia_pagamento);
+        const matchCartao = (cartaoFiltro === "TODOS" || item.cartao_conta === cartaoFiltro);
+        if (!matchCartao) return;
+
+        if (item.tipo === "fatura" && comp === mesFiltro) {
+          sumFaturaAtual += val;
+          if (String(item.status).toLowerCase() !== "pago") {
+            sumFaturaAtualPendente += val;
+          }
+          registrosTabela.push(item);
+        } else if (item.tipo === "fatura" && comp === proximoMes) {
+          sumProximaFatura += val;
+        } else if (item.tipo === "debito" && comp === mesFiltro) {
+          sumDebitoMes += val;
+          registrosTabela.push(item);
+        } else if (item.tipo === "recebimento" && comp === mesFiltro) {
+          registrosTabela.push(item);
+        }
       });
 
-      let sumTotal = 0, sumDeb = 0, sumDebParc = 0, sumCred = 0;
+      document.getElementById("totalFaturaAtual").textContent = formatarMoeda(sumFaturaAtual);
+      document.getElementById("subFaturaAtual").textContent = `Vencimento 05/${mesFiltro.split("-").reverse().join("/")} • Pendente: ${formatarMoeda(sumFaturaAtualPendente)}`;
+
+      document.getElementById("totalDebito").textContent = formatarMoeda(sumDebitoMes);
+
+      document.getElementById("totalProximaFatura").textContent = formatarMoeda(sumProximaFatura);
+      document.getElementById("subProximaFatura").textContent = `Vencimento 05/${proximoMes.split("-").reverse().join("/")}`;
+
+      const elEmConta = document.getElementById("totalEmConta");
+      elEmConta.textContent = formatarMoeda(saldoEmConta);
+      elEmConta.className = "value " + (saldoEmConta >= 0 ? "val-green" : "val-red");
+
       const tbody = document.getElementById("tabelaCorpo");
       tbody.innerHTML = "";
 
-      filtrados.forEach(item => {
+      registrosTabela.forEach(item => {
         const val = parseFloat(item.valor_total) || 0;
-        sumTotal += val;
-        if (item.tipo === "debito") sumDeb += val;
-        if (item.tipo === "debito_parcelado") sumDebParc += val;
-        if (item.tipo === "credito") sumCred += val;
-
+        const comp = normalizarCompetencia(item.competencia_pagamento);
         const tr = document.createElement("tr");
-        const labelTipo = item.tipo === "debito" ? "Débito" : (item.tipo === "debito_parcelado" ? "Débito Parc." : "Crédito");
+
+        let labelTipo = "Fatura";
+        if (item.tipo === "debito") labelTipo = "Débito";
+        if (item.tipo === "recebimento") labelTipo = "Recebimento";
+
+        const refData = item.tipo === "fatura"
+          ? `05/${comp.split("-").reverse().join("/")}`
+          : String(item.data_movimento).split("T")[0];
+
+        const statusStr = String(item.status || "Pendente");
+        const isPago = statusStr.toLowerCase() === "pago" || statusStr.toLowerCase() === "recebido";
+
         tr.innerHTML = `
           <td>${String(item.data_movimento).split("T")[0]}</td>
           <td><strong>${item.cartao_conta || "-"}</strong></td>
@@ -416,16 +733,190 @@
           <td>${item.categoria}</td>
           <td><span class="badge badge-${item.tipo}">${labelTipo}</span></td>
           <td>${item.parcela_atual}/${item.parcelas_total}</td>
-          <td>${formatarMoeda(val)}</td>
-          <td>05/${String(item.competencia_pagamento).split("-").reverse().join("/")}</td>
+          <td style="font-weight: 600; color: ${item.tipo === 'recebimento' ? 'var(--green)' : 'var(--text)'};">
+            ${item.tipo === 'recebimento' ? '+ ' : ''}${formatarMoeda(val)}
+          </td>
+          <td>${refData}</td>
+          <td><span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${statusStr}</span></td>
         `;
         tbody.appendChild(tr);
       });
+    }
 
-      document.getElementById("totalMes").textContent = formatarMoeda(sumTotal);
-      document.getElementById("totalDebito").textContent = formatarMoeda(sumDeb);
-      document.getElementById("totalDebitoParcelado").textContent = formatarMoeda(sumDebParc);
-      document.getElementById("totalCredito").textContent = formatarMoeda(sumCred);
+    function renderizarPaginaFaturas() {
+      const mesFiltro = document.getElementById("filtroMesFaturas").value;
+      const cartaoFiltro = document.getElementById("filtroCartaoFaturas").value;
+      const statusFiltro = document.getElementById("filtroStatusFaturas").value;
+
+      const vencimentoFormatado = `05/${mesFiltro.split("-").reverse().join("/")}`;
+      const saldoEmContaGlobal = calcularSaldoGlobalEmConta("TODOS");
+
+      // Agrupa lançamentos de fatura da competência por Cartão/Conta
+      const mapaCartoes = {};
+
+      // Garante que cartões cadastrados apareçam se filtrados ou se tiverem lançamentos
+      listaCartoes.forEach(c => {
+        mapaCartoes[c.nome] = {
+          nome: c.nome,
+          dia_virada: c.dia_virada,
+          total: 0,
+          pago: 0,
+          pendente: 0,
+          qtdItens: 0
+        };
+      });
+
+      const itensDetalhe = [];
+
+      todosRegistros.forEach(item => {
+        if (item.tipo !== "fatura") return;
+        const comp = normalizarCompetencia(item.competencia_pagamento);
+        if (comp !== mesFiltro) return;
+
+        const cNome = item.cartao_conta || "Sem Cartão";
+        if (!mapaCartoes[cNome]) {
+          mapaCartoes[cNome] = {
+            nome: cNome,
+            dia_virada: 26,
+            total: 0,
+            pago: 0,
+            pendente: 0,
+            qtdItens: 0
+          };
+        }
+
+        const val = parseFloat(item.valor_total) || 0;
+        const isPago = String(item.status).toLowerCase() === "pago";
+
+        mapaCartoes[cNome].total += val;
+        mapaCartoes[cNome].qtdItens += 1;
+        if (isPago) {
+          mapaCartoes[cNome].pago += val;
+        } else {
+          mapaCartoes[cNome].pendente += val;
+        }
+
+        const matchCartao = (cartaoFiltro === "TODOS" || cNome === cartaoFiltro);
+        const matchStatus = (statusFiltro === "TODOS" || (statusFiltro === "Pago" && isPago) || (statusFiltro === "Pendente" && !isPago));
+
+        if (matchCartao && matchStatus) {
+          itensDetalhe.push(item);
+        }
+      });
+
+      // Renderiza Cards Individuais de cada Cartão/Conta
+      const gridContainer = document.getElementById("gridFaturasCartoes");
+      gridContainer.innerHTML = "";
+
+      let sumGeral = 0;
+      let sumPendente = 0;
+      let sumPago = 0;
+
+      Object.values(mapaCartoes).forEach(grupo => {
+        if (cartaoFiltro !== "TODOS" && grupo.nome !== cartaoFiltro) return;
+        if (grupo.qtdItens === 0 && cartaoFiltro === "TODOS") return;
+
+        const faturaQuitada = grupo.total > 0 && grupo.pendente === 0;
+        const faturaSemValor = grupo.total === 0;
+
+        if (statusFiltro === "Pago" && !faturaQuitada) return;
+        if (statusFiltro === "Pendente" && (faturaQuitada || faturaSemValor)) return;
+
+        sumGeral += grupo.total;
+        sumPendente += grupo.pendente;
+        sumPago += grupo.pago;
+
+        const cardDiv = document.createElement("div");
+        cardDiv.className = "fatura-card";
+
+        let badgeHtml = `<span class="badge badge-pendente">Pendente</span>`;
+        if (faturaSemValor) {
+          badgeHtml = `<span class="badge" style="background: rgba(148,163,184,0.15); color: var(--muted);">Sem Fatura</span>`;
+        } else if (faturaQuitada) {
+          badgeHtml = `<span class="badge badge-pago">Paga</span>`;
+        }
+
+        let botoesHtml = "";
+        if (!faturaSemValor) {
+          if (grupo.pendente > 0) {
+            botoesHtml += `<button type="button" class="success" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\'")}', '${mesFiltro}', 'Pago')">Marcar Fatura como Paga</button>`;
+          }
+          if (grupo.pago > 0) {
+            botoesHtml += `<button type="button" class="danger-outline" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\'")}', '${mesFiltro}', 'Pendente')">Reabrir Fatura</button>`;
+          }
+        }
+
+        cardDiv.innerHTML = `
+          <div>
+            <div class="fatura-card-header">
+              <div>
+                <div class="fatura-card-title">${grupo.nome}</div>
+                <div class="fatura-card-meta">Virada dia ${String(grupo.dia_virada).padStart(2, "0")} • Vencimento ${vencimentoFormatado}</div>
+              </div>
+              ${badgeHtml}
+            </div>
+          </div>
+
+          <div class="fatura-card-valores">
+            <div class="fatura-card-row">
+              <span style="color: var(--muted);">Total da Fatura (${grupo.qtdItens} itens):</span>
+              <strong>${formatarMoeda(grupo.total)}</strong>
+            </div>
+            <div class="fatura-card-row">
+              <span style="color: var(--muted);">Valor Pendente:</span>
+              <strong style="color: ${grupo.pendente > 0 ? 'var(--amber)' : 'var(--muted)'};">${formatarMoeda(grupo.pendente)}</strong>
+            </div>
+            <div class="fatura-card-row">
+              <span style="color: var(--muted);">Valor Pago:</span>
+              <strong style="color: ${grupo.pago > 0 ? 'var(--green)' : 'var(--muted)'};">${formatarMoeda(grupo.pago)}</strong>
+            </div>
+          </div>
+
+          <div class="fatura-card-actions">
+            ${botoesHtml || '<span style="font-size: 0.8rem; color: var(--muted);">Nenhum pagamento pendente nesta competência.</span>'}
+          </div>
+        `;
+
+        gridContainer.appendChild(cardDiv);
+      });
+
+      if (gridContainer.innerHTML === "") {
+        gridContainer.innerHTML = `<div class="card" style="grid-column: 1 / -1; color: var(--muted);">Nenhuma fatura encontrada para os filtros selecionados.</div>`;
+      }
+
+      // Atualiza Resumo Superior da Página de Faturas
+      document.getElementById("fatPageTotalGeral").textContent = formatarMoeda(sumGeral);
+      document.getElementById("fatPageSubVenc").textContent = `Vencimento ${vencimentoFormatado}`;
+      document.getElementById("fatPageTotalPendente").textContent = formatarMoeda(sumPendente);
+      document.getElementById("fatPageTotalPago").textContent = formatarMoeda(sumPago);
+
+      const elEmConta = document.getElementById("fatPageEmConta");
+      elEmConta.textContent = formatarMoeda(saldoEmContaGlobal);
+      elEmConta.className = "value " + (saldoEmContaGlobal >= 0 ? "val-green" : "val-red");
+
+      // Renderiza Tabela de Detalhes das Faturas
+      const tbodyDet = document.getElementById("tabelaFaturasDetalhe");
+      tbodyDet.innerHTML = "";
+
+      itensDetalhe.forEach(item => {
+        const val = parseFloat(item.valor_total) || 0;
+        const cObj = listaCartoes.find(c => c.nome === item.cartao_conta);
+        const diaV = cObj ? String(cObj.dia_virada).padStart(2, "0") : "26";
+        const isPago = String(item.status).toLowerCase() === "pago";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${String(item.data_movimento).split("T")[0]}</td>
+          <td><strong>${item.cartao_conta}</strong> <small style="color: var(--muted);">(vira dia ${diaV})</small></td>
+          <td>${item.descricao}</td>
+          <td>${item.categoria}</td>
+          <td>${item.parcela_atual}/${item.parcelas_total}</td>
+          <td style="font-weight: 600;">${formatarMoeda(val)}</td>
+          <td>${vencimentoFormatado}</td>
+          <td><span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${item.status || 'Pendente'}</span></td>
+        `;
+        tbodyDet.appendChild(tr);
+      });
     }
   </script>
 </body>
