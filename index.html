@@ -494,7 +494,7 @@
 
   <script>
     // Cole aqui a URL do seu Web App do Google Apps Script
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmp5x34J8bzzmLoE-aubr1cO4DBIPy__IhIHubtLtQssOdXycAcbPHr2Cawo-DyrEf/exec";
+    const APPS_SCRIPT_URL = "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI";
 
     let todosRegistros = [];
     let listaCartoes = [
@@ -601,26 +601,27 @@
       pills.innerHTML = "";
 
       listaCartoes.forEach(c => {
+        const nomeLimpo = String(c.nome || "").trim();
         const diaV = String(c.dia_virada).padStart(2, "0");
 
         const opt1 = document.createElement("option");
-        opt1.value = c.nome;
-        opt1.textContent = `${c.nome} (Vira dia ${diaV})`;
+        opt1.value = nomeLimpo;
+        opt1.textContent = `${nomeLimpo} (Vira dia ${diaV})`;
         selForm.appendChild(opt1);
 
         const opt2 = document.createElement("option");
-        opt2.value = c.nome;
-        opt2.textContent = c.nome;
+        opt2.value = nomeLimpo;
+        opt2.textContent = nomeLimpo;
         selFiltro1.appendChild(opt2);
 
         const opt3 = document.createElement("option");
-        opt3.value = c.nome;
-        opt3.textContent = `${c.nome} (Virada dia ${diaV})`;
+        opt3.value = nomeLimpo;
+        opt3.textContent = `${nomeLimpo} (Virada dia ${diaV})`;
         selFiltro2.appendChild(opt3);
 
         const pill = document.createElement("span");
         pill.className = "pill";
-        pill.innerHTML = `<strong>${c.nome}</strong> • Virada dia ${diaV}`;
+        pill.innerHTML = `<strong>${nomeLimpo}</strong> • Virada dia ${diaV}`;
         pills.appendChild(pill);
       });
 
@@ -667,7 +668,18 @@
     }
 
     function normalizarCompetencia(val) {
-      const s = String(val || "");
+      const s = String(val || "").trim();
+      if (s.length >= 7 && s.charAt(4) === "-") {
+        return s.substring(0, 7);
+      }
+      if (/^\d{2}\/\d{4}$/.test(s)) {
+        const p = s.split("/");
+        return `${p[1]}-${p[0]}`;
+      }
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+        const p = s.split("/");
+        return `${p[2]}-${p[1]}`;
+      }
       return s.substring(0, 7);
     }
 
@@ -688,12 +700,12 @@
         const mesInicio = normalizarCompetencia(cf.mes_inicio) || "2000-01";
         if (mesCompetencia < mesInicio) return;
 
-        const registroId = `fixa-${cf.id}-${mesCompetencia}`;
-        const regPago = todosRegistros.find(r => String(r.id) === registroId);
+        const registroId = `fixa-${String(cf.id).trim()}-${mesCompetencia}`;
+        const regPago = todosRegistros.find(r => String(r.id).trim() === registroId);
 
         if (!isContaFixaAtiva(cf) && !regPago) return;
 
-        const statusAtual = regPago ? String(regPago.status) : "Pendente";
+        const statusAtual = regPago ? String(regPago.status).trim() : "Pendente";
 
         resultado.push({
           id: registroId,
@@ -725,9 +737,9 @@
         const totalMeses = Math.max(1, diferencaMesesInclusiva(mesInicio, mesFim));
         const mesAtualNum = Math.max(1, diferencaMesesInclusiva(mesInicio, mesCompetencia));
 
-        const registroId = `porfora-${pf.id}-${mesCompetencia}`;
-        const regPago = todosRegistros.find(r => String(r.id) === registroId);
-        const statusAtual = regPago ? String(regPago.status) : "Pendente";
+        const registroId = `porfora-${String(pf.id).trim()}-${mesCompetencia}`;
+        const regPago = todosRegistros.find(r => String(r.id).trim() === registroId);
+        const statusAtual = regPago ? String(regPago.status).trim() : "Pendente";
 
         resultado.push({
           id: registroId,
@@ -754,15 +766,18 @@
 
       todosRegistros.forEach(r => {
         const val = parseFloat(r.valor_total) || 0;
-        const isSemCartao = (r.tipo === "conta_fixa" || r.tipo === "gasto_por_fora");
-        const matchCartao = (cartaoFiltro === "TODOS" || isSemCartao || r.cartao_conta === cartaoFiltro);
+        const tipo = String(r.tipo || "").trim().toLowerCase();
+        const cartao = String(r.cartao_conta || "").trim();
+        const status = String(r.status || "").trim().toLowerCase();
+        const isSemCartao = (tipo === "conta_fixa" || tipo === "gasto_por_fora");
+        const matchCartao = (cartaoFiltro === "TODOS" || isSemCartao || cartao === cartaoFiltro);
         if (!matchCartao) return;
 
-        if (r.tipo === "recebimento") {
+        if (tipo === "recebimento") {
           totalRecebimentos += val;
-        } else if (r.tipo === "debito") {
+        } else if (tipo === "debito") {
           totalDebitosGlobais += val;
-        } else if ((r.tipo === "fatura" || isSemCartao) && String(r.status).toLowerCase() === "pago") {
+        } else if ((tipo === "fatura" || isSemCartao) && status === "pago") {
           totalPagosGlobais += val;
         }
       });
@@ -799,7 +814,7 @@
             body: JSON.stringify({ action: "add_cartao", cartao: novoCartao })
           });
           statusEl.textContent = "Cartão/Conta cadastrado com sucesso!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao salvar cartão: " + err.message;
         }
@@ -844,7 +859,7 @@
             body: JSON.stringify({ action: "add_conta_fixa", conta_fixa: novaFixa })
           });
           statusEl.textContent = "Conta fixa cadastrada com sucesso!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao salvar conta fixa: " + err.message;
         }
@@ -855,7 +870,7 @@
 
     async function alternarStatusContaFixa(cfId, novoAtivo) {
       const statusEl = document.getElementById("statusMsg");
-      const cf = listaContasFixas.find(item => String(item.id) === String(cfId));
+      const cf = listaContasFixas.find(item => String(item.id).trim() === String(cfId).trim());
       if (!cf) return;
 
       cf.ativo = novoAtivo;
@@ -872,7 +887,7 @@
             body: JSON.stringify({ action: "toggle_conta_fixa", id: cfId, ativo: novoAtivo })
           });
           statusEl.textContent = novoAtivo ? "Conta fixa reativada!" : "Conta fixa pausada!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao atualizar conta fixa: " + err.message;
         }
@@ -885,7 +900,7 @@
         return;
       }
 
-      listaContasFixas = listaContasFixas.filter(item => String(item.id) !== String(cfId));
+      listaContasFixas = listaContasFixas.filter(item => String(item.id).trim() !== String(cfId).trim());
       renderizar();
       renderizarPaginaContasFixas();
 
@@ -899,7 +914,7 @@
             body: JSON.stringify({ action: "delete_conta_fixa", id: cfId })
           });
           statusEl.textContent = "Conta fixa excluída!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao excluir conta fixa: " + err.message;
         }
@@ -914,7 +929,7 @@
 
       if (!itemFixa) return;
 
-      const idxExistente = todosRegistros.findIndex(r => String(r.id) === registroId);
+      const idxExistente = todosRegistros.findIndex(r => String(r.id).trim() === registroId);
 
       if (novoStatus === "Pago") {
         const novoReg = { ...itemFixa, status: "Pago" };
@@ -949,7 +964,7 @@
             })
           });
           statusEl.textContent = `Conta fixa marcada como ${novoStatus}!`;
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao registrar pagamento da conta fixa: " + err.message;
         }
@@ -1000,7 +1015,7 @@
             body: JSON.stringify({ action: "add_gasto_por_fora", gasto_por_fora: novoPorFora })
           });
           statusEl.textContent = "Gasto por fora cadastrado com sucesso!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao salvar gasto por fora: " + err.message;
         }
@@ -1015,7 +1030,7 @@
         return;
       }
 
-      listaGastosPorFora = listaGastosPorFora.filter(item => String(item.id) !== String(pfId));
+      listaGastosPorFora = listaGastosPorFora.filter(item => String(item.id).trim() !== String(pfId).trim());
       renderizar();
       renderizarPaginaPorFora();
 
@@ -1029,7 +1044,7 @@
             body: JSON.stringify({ action: "delete_gasto_por_fora", id: pfId })
           });
           statusEl.textContent = "Gasto por fora excluído!";
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao excluir gasto por fora: " + err.message;
         }
@@ -1044,7 +1059,7 @@
 
       if (!itemPF) return;
 
-      const idxExistente = todosRegistros.findIndex(r => String(r.id) === registroId);
+      const idxExistente = todosRegistros.findIndex(r => String(r.id).trim() === registroId);
 
       if (novoStatus === "Pago") {
         const novoReg = { ...itemPF, status: "Pago" };
@@ -1079,7 +1094,7 @@
             })
           });
           statusEl.textContent = `Gasto por fora marcado como ${novoStatus}!`;
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao registrar pagamento do gasto por fora: " + err.message;
         }
@@ -1093,13 +1108,13 @@
 
       const dataMovimento = document.getElementById("dataMovimento").value;
       const tipo = document.getElementById("tipo").value;
-      const cartaoNome = document.getElementById("cartaoConta").value || "Carteira";
+      const cartaoNome = document.getElementById("cartaoConta").value.trim() || "Carteira";
       const descricao = document.getElementById("descricao").value.trim();
       const categoria = document.getElementById("categoria").value.trim();
       const valorTotal = parseFloat(document.getElementById("valorTotal").value);
       const qtdParcelas = tipo === "fatura" ? (parseInt(document.getElementById("parcelas").value, 10) || 1) : 1;
 
-      const cartaoObj = listaCartoes.find(c => c.nome === cartaoNome);
+      const cartaoObj = listaCartoes.find(c => String(c.nome).trim() === cartaoNome);
       const diaVirada = cartaoObj ? parseInt(cartaoObj.dia_virada, 10) : 26;
 
       const valorParcela = Number((valorTotal / qtdParcelas).toFixed(2));
@@ -1175,7 +1190,7 @@
           document.getElementById("tipo").value = tipo;
           document.getElementById("cartaoConta").value = cartaoNome;
           ajustarCamposFormulario();
-          setTimeout(carregarDados, 1500);
+          setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao enviar para o Sheets: " + err.message;
         }
@@ -1186,17 +1201,22 @@
 
     async function alterarStatusFaturaCartao(cartaoNome, mesCompetencia, novoStatus) {
       const statusEl = document.getElementById("statusMsg");
+      const cartaoAlvo = String(cartaoNome || "").trim();
+      const compAlvo = normalizarCompetencia(mesCompetencia);
+
       const acaoTexto = novoStatus === "Pago"
         ? "marcar como PAGA (descontando o valor do Em Conta)"
         : "REABRIR (estornando o valor para o Em Conta)";
 
-      if (!confirm(`Deseja ${acaoTexto} a fatura de "${cartaoNome}" com vencimento em 05/${mesCompetencia.split("-").reverse().join("/")}?`)) {
+      if (!confirm(`Deseja ${acaoTexto} a fatura de "${cartaoAlvo}" com vencimento em 05/${compAlvo.split("-").reverse().join("/")}?`)) {
         return;
       }
 
       todosRegistros.forEach(r => {
         const comp = normalizarCompetencia(r.competencia_pagamento);
-        if (r.tipo === "fatura" && comp === mesCompetencia && r.cartao_conta === cartaoNome) {
+        const rCartao = String(r.cartao_conta || "").trim();
+        const rTipo = String(r.tipo || "").trim().toLowerCase();
+        if (rTipo === "fatura" && comp === compAlvo && rCartao === cartaoAlvo) {
           r.status = novoStatus;
         }
       });
@@ -1207,7 +1227,7 @@
       renderizarPaginaPorFora();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
-        statusEl.textContent = `Atualizando fatura de ${cartaoNome} na planilha...`;
+        statusEl.textContent = `Atualizando fatura de ${cartaoAlvo} na planilha...`;
         try {
           await fetch(APPS_SCRIPT_URL, {
             method: "POST",
@@ -1215,13 +1235,13 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "pagar_fatura",
-              cartao_conta: cartaoNome,
-              competencia_pagamento: mesCompetencia,
+              cartao_conta: cartaoAlvo,
+              competencia_pagamento: compAlvo,
               status: novoStatus
             })
           });
-          statusEl.textContent = `Fatura de ${cartaoNome} marcada como ${novoStatus}!`;
-          setTimeout(carregarDados, 1500);
+          statusEl.textContent = `Fatura de ${cartaoAlvo} marcada como ${novoStatus}!`;
+          setTimeout(carregarDados, 2000);
         } catch (err) {
           statusEl.textContent = "Erro ao atualizar fatura: " + err.message;
         }
@@ -1239,7 +1259,7 @@
       }
       statusEl.textContent = "Sincronizando dados...";
       try {
-        const res = await fetch(APPS_SCRIPT_URL);
+        const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
         const json = await res.json();
         if (json && Array.isArray(json.lancamentos)) {
           todosRegistros = json.lancamentos;
@@ -1285,24 +1305,26 @@
 
       // 1. Lançamentos normais (Faturas de Cartão, Débitos e Recebimentos)
       todosRegistros.forEach(item => {
-        if (item.tipo === "conta_fixa" || item.tipo === "gasto_por_fora") return;
+        const tipo = String(item.tipo || "").trim().toLowerCase();
+        if (tipo === "conta_fixa" || tipo === "gasto_por_fora") return;
         const val = parseFloat(item.valor_total) || 0;
         const comp = normalizarCompetencia(item.competencia_pagamento);
-        const matchCartao = (cartaoFiltro === "TODOS" || item.cartao_conta === cartaoFiltro);
+        const rCartao = String(item.cartao_conta || "").trim();
+        const matchCartao = (cartaoFiltro === "TODOS" || rCartao === cartaoFiltro);
         if (!matchCartao) return;
 
-        if (item.tipo === "fatura" && comp === mesFiltro) {
+        if (tipo === "fatura" && comp === mesFiltro) {
           sumFaturaAtual += val;
-          if (String(item.status).toLowerCase() !== "pago") {
+          if (String(item.status || "").trim().toLowerCase() !== "pago") {
             sumFaturaAtualPendente += val;
           }
           registrosTabela.push(item);
-        } else if (item.tipo === "fatura" && comp === proximoMes) {
+        } else if (tipo === "fatura" && comp === proximoMes) {
           sumProximaFatura += val;
-        } else if (item.tipo === "debito" && comp === mesFiltro) {
+        } else if (tipo === "debito" && comp === mesFiltro) {
           sumDebitoMes += val;
           registrosTabela.push(item);
-        } else if (item.tipo === "recebimento" && comp === mesFiltro) {
+        } else if (tipo === "recebimento" && comp === mesFiltro) {
           registrosTabela.push(item);
         }
       });
@@ -1312,7 +1334,7 @@
         const fixasAtual = obterFixasDoMes(mesFiltro);
         fixasAtual.forEach(fx => {
           sumFaturaAtual += fx.valor_total;
-          if (String(fx.status).toLowerCase() !== "pago") {
+          if (String(fx.status || "").trim().toLowerCase() !== "pago") {
             sumFaturaAtualPendente += fx.valor_total;
           }
           registrosTabela.push(fx);
@@ -1326,7 +1348,7 @@
         const pfAtual = obterPorForaDoMes(mesFiltro);
         pfAtual.forEach(pf => {
           sumFaturaAtual += pf.valor_total;
-          if (String(pf.status).toLowerCase() !== "pago") {
+          if (String(pf.status || "").trim().toLowerCase() !== "pago") {
             sumFaturaAtualPendente += pf.valor_total;
           }
           registrosTabela.push(pf);
@@ -1356,30 +1378,31 @@
       registrosTabela.forEach(item => {
         const val = parseFloat(item.valor_total) || 0;
         const comp = normalizarCompetencia(item.competencia_pagamento);
+        const tipo = String(item.tipo || "").trim().toLowerCase();
         const tr = document.createElement("tr");
 
         let labelTipo = "Fatura";
         let badgeClass = "badge-fatura";
-        if (item.tipo === "debito") {
+        if (tipo === "debito") {
           labelTipo = "Débito";
           badgeClass = "badge-debito";
-        } else if (item.tipo === "recebimento") {
+        } else if (tipo === "recebimento") {
           labelTipo = "Recebimento";
           badgeClass = "badge-recebimento";
-        } else if (item.tipo === "conta_fixa") {
+        } else if (tipo === "conta_fixa") {
           labelTipo = "Conta Fixa";
           badgeClass = "badge-fixa";
-        } else if (item.tipo === "gasto_por_fora") {
+        } else if (tipo === "gasto_por_fora") {
           labelTipo = "Por Fora";
           badgeClass = "badge-por-fora";
         }
 
-        const isCobrancaDia05 = (item.tipo === "fatura" || item.tipo === "conta_fixa" || item.tipo === "gasto_por_fora");
+        const isCobrancaDia05 = (tipo === "fatura" || tipo === "conta_fixa" || tipo === "gasto_por_fora");
         const refData = isCobrancaDia05
           ? `05/${comp.split("-").reverse().join("/")}`
           : String(item.data_movimento).split("T")[0];
 
-        const statusStr = String(item.status || "Pendente");
+        const statusStr = String(item.status || "Pendente").trim();
         const isPago = statusStr.toLowerCase() === "pago" || statusStr.toLowerCase() === "recebido";
 
         tr.innerHTML = `
@@ -1388,9 +1411,9 @@
           <td>${item.descricao}</td>
           <td>${item.categoria}</td>
           <td><span class="badge ${badgeClass}">${labelTipo}</span></td>
-          <td>${item.tipo === "conta_fixa" ? "Mensal" : `${item.parcela_atual}/${item.parcelas_total}`}</td>
-          <td style="font-weight: 600; color: ${item.tipo === 'recebimento' ? 'var(--green)' : 'var(--text)'};">
-            ${item.tipo === 'recebimento' ? '+ ' : ''}${formatarMoeda(val)}
+          <td>${tipo === "conta_fixa" ? "Mensal" : `${item.parcela_atual}/${item.parcelas_total}`}</td>
+          <td style="font-weight: 600; color: ${tipo === 'recebimento' ? 'var(--green)' : 'var(--text)'};">
+            ${tipo === 'recebimento' ? '+ ' : ''}${formatarMoeda(val)}
           </td>
           <td>${refData}</td>
           <td><span class="badge ${isPago ? 'badge-pago' : 'badge-pendente'}">${statusStr}</span></td>
@@ -1410,8 +1433,9 @@
       const mapaCartoes = {};
 
       listaCartoes.forEach(c => {
-        mapaCartoes[c.nome] = {
-          nome: c.nome,
+        const nomeLimpo = String(c.nome || "").trim();
+        mapaCartoes[nomeLimpo] = {
+          nome: nomeLimpo,
           dia_virada: c.dia_virada,
           total: 0,
           pago: 0,
@@ -1423,11 +1447,12 @@
       const itensDetalhe = [];
 
       todosRegistros.forEach(item => {
-        if (item.tipo !== "fatura") return;
+        const tipo = String(item.tipo || "").trim().toLowerCase();
+        if (tipo !== "fatura") return;
         const comp = normalizarCompetencia(item.competencia_pagamento);
         if (comp !== mesFiltro) return;
 
-        const cNome = item.cartao_conta || "Sem Cartão";
+        const cNome = String(item.cartao_conta || "Sem Cartão").trim();
         if (!mapaCartoes[cNome]) {
           mapaCartoes[cNome] = {
             nome: cNome,
@@ -1440,7 +1465,7 @@
         }
 
         const val = parseFloat(item.valor_total) || 0;
-        const isPago = String(item.status).toLowerCase() === "pago";
+        const isPago = String(item.status || "").trim().toLowerCase() === "pago";
 
         mapaCartoes[cNome].total += val;
         mapaCartoes[cNome].qtdItens += 1;
@@ -1492,10 +1517,10 @@
         let botoesHtml = "";
         if (!faturaSemValor) {
           if (grupo.pendente > 0) {
-            botoesHtml += `<button type="button" class="success" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\'")}', '${mesFiltro}', 'Pago')">Marcar Fatura como Paga</button>`;
+            botoesHtml += `<button type="button" class="success" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\\'")}', '${mesFiltro}', 'Pago')">Marcar Fatura como Paga</button>`;
           }
           if (grupo.pago > 0) {
-            botoesHtml += `<button type="button" class="danger-outline" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\'")}', '${mesFiltro}', 'Pendente')">Reabrir Fatura</button>`;
+            botoesHtml += `<button type="button" class="danger-outline" onclick="alterarStatusFaturaCartao('${grupo.nome.replace(/'/g, "\\'")}', '${mesFiltro}', 'Pendente')">Reabrir Fatura</button>`;
           }
         }
 
@@ -1551,9 +1576,9 @@
 
       itensDetalhe.forEach(item => {
         const val = parseFloat(item.valor_total) || 0;
-        const cObj = listaCartoes.find(c => c.nome === item.cartao_conta);
+        const cObj = listaCartoes.find(c => String(c.nome).trim() === String(item.cartao_conta).trim());
         const diaV = cObj ? String(cObj.dia_virada).padStart(2, "0") : "26";
-        const isPago = String(item.status).toLowerCase() === "pago";
+        const isPago = String(item.status || "").trim().toLowerCase() === "pago";
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1583,7 +1608,7 @@
 
       fixasMes.forEach(fx => {
         sumGeral += fx.valor_total;
-        if (String(fx.status).toLowerCase() === "pago") {
+        if (String(fx.status || "").trim().toLowerCase() === "pago") {
           sumPago += fx.valor_total;
         } else {
           sumPendente += fx.valor_total;
@@ -1608,7 +1633,7 @@
         tbodyMes.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Nenhuma conta fixa programada para ${vencimentoFormatado}.</td></tr>`;
       } else {
         fixasMes.forEach(fx => {
-          const isPago = String(fx.status).toLowerCase() === "pago";
+          const isPago = String(fx.status || "").trim().toLowerCase() === "pago";
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><strong>${fx.descricao}</strong></td>
@@ -1671,7 +1696,7 @@
 
       pfMes.forEach(pf => {
         sumGeral += pf.valor_total;
-        if (String(pf.status).toLowerCase() === "pago") {
+        if (String(pf.status || "").trim().toLowerCase() === "pago") {
           sumPago += pf.valor_total;
         } else {
           sumPendente += pf.valor_total;
@@ -1696,7 +1721,7 @@
         tbodyMes.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">Nenhuma dívida por fora programada para ${vencimentoFormatado}.</td></tr>`;
       } else {
         pfMes.forEach(pf => {
-          const isPago = String(pf.status).toLowerCase() === "pago";
+          const isPago = String(pf.status || "").trim().toLowerCase() === "pago";
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><strong>${pf.descricao}</strong></td>
