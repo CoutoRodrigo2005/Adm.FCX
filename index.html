@@ -17,16 +17,19 @@
       --amber: #f59e0b;
       --purple: #a855f7;
       --pink: #ec4899;
+      --teal: #14b8a6;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 28px; }
     .container { max-width: 1560px; width: 96%; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
     h1 { margin: 0; font-size: 1.5rem; }
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .nav-tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.15s; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center; }
+    .nav-tab { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .nav-tab:hover { color: var(--text); border-color: var(--accent); }
     .nav-tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .nav-tab.link-externo { border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
+    .nav-tab.link-externo:hover { background: rgba(56, 189, 248, 0.12); color: var(--text); }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .month-nav { display: inline-flex; align-items: center; gap: 4px; }
     .month-nav button { padding: 7px 11px; font-size: 0.95rem; line-height: 1; }
@@ -38,7 +41,7 @@
     button.danger-outline { background: transparent; color: var(--amber); border: 1px solid var(--amber); }
     button.delete-outline { background: transparent; color: var(--red); border: 1px solid var(--red); }
     button.sm { padding: 5px 10px; font-size: 0.8rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
     .card h3 { margin: 0 0 8px 0; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
     .card .value { font-size: 1.65rem; font-weight: 700; }
@@ -49,6 +52,7 @@
     .val-accent { color: var(--accent); }
     .val-purple { color: var(--purple); }
     .val-pink { color: var(--pink); }
+    .val-teal { color: var(--teal); }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 4px; }
     label { font-size: 0.8rem; color: var(--muted); }
@@ -63,6 +67,8 @@
     .badge-fatura { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
     .badge-fixa { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
     .badge-por-fora { background: rgba(236, 72, 153, 0.15); color: var(--pink); }
+    .badge-cofre-in { background: rgba(20, 184, 166, 0.18); color: var(--teal); }
+    .badge-cofre-out { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
     .badge-pago { background: rgba(34, 197, 94, 0.2); color: var(--green); }
     .badge-pendente { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
     .badge-inativa { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
@@ -88,7 +94,7 @@
     <header>
       <div>
         <h1>Controle Financeiro (Faturas Dia 05)</h1>
-        <small style="color: var(--muted);">Recebimentos, Débito à Vista, Contas Fixas, Gastos Por Fora e Faturas Unificadas</small>
+        <small style="color: var(--muted);">Recebimentos, Débito à Vista, Contas Fixas, Gastos Por Fora, Cofre e Faturas Unificadas</small>
       </div>
       <div class="controls">
         <button class="secondary" onclick="carregarDados()">Atualizar Dados</button>
@@ -101,6 +107,8 @@
       <button type="button" class="nav-tab" id="tabBtnFaturas" onclick="mudarPagina('faturas')">Faturas por Cartão / Conta</button>
       <button type="button" class="nav-tab" id="tabBtnContasFixas" onclick="mudarPagina('contasFixas')">Contas Fixas (Dia 05)</button>
       <button type="button" class="nav-tab" id="tabBtnPorFora" onclick="mudarPagina('porFora')">Gastos Por Fora (Dia 05)</button>
+      <button type="button" class="nav-tab" id="tabBtnCofre" onclick="mudarPagina('cofre')">Cofre</button>
+      <a href="analise.html" class="nav-tab link-externo">Análise & Relatórios &#8599;</a>
     </nav>
 
     <div id="statusMsg" class="status-msg" style="margin-bottom: 14px;"></div>
@@ -144,7 +152,12 @@
         <div class="card">
           <h3>Em Conta</h3>
           <div class="value val-green" id="totalEmConta">R$ 0,00</div>
-          <div class="sub">Recebimentos - Débitos - Pagos</div>
+          <div class="sub">Recebimentos - Débitos - Pagos - Cofre</div>
+        </div>
+        <div class="card">
+          <h3>Total Guardado no Cofre</h3>
+          <div class="value val-teal" id="totalGuardadoCofreCard">R$ 0,00</div>
+          <div class="sub" id="subGuardadoCofreCard">Reserva acumulada no Cofre</div>
         </div>
       </div>
 
@@ -581,11 +594,107 @@
         </div>
       </div>
     </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA 5: COFRE (RESERVAS)                 -->
+    <!-- ========================================== -->
+    <div id="paginaCofre" style="display: none;">
+      <div class="card" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <strong>Cofre • Reserva de Valores</strong>
+          <div style="font-size: 0.8rem; color: var(--muted);">Valores guardados no Cofre são subtraídos automaticamente do Saldo Atual Em Conta</div>
+        </div>
+        <div class="controls">
+          <label for="filtroMesCofre">Filtrar Movimentos por Mês:</label>
+          <div class="month-nav">
+            <button type="button" class="secondary" title="Mês Anterior" onclick="navegarMes('filtroMesCofre', -1)">&#9664;</button>
+            <input type="month" id="filtroMesCofre" />
+            <button type="button" class="secondary" title="Próximo Mês" onclick="navegarMes('filtroMesCofre', 1)">&#9654;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Total Guardado no Cofre</h3>
+          <div class="value val-teal" id="cofreSaldoTotal">R$ 0,00</div>
+          <div class="sub">Saldo acumulado total no Cofre</div>
+        </div>
+        <div class="card">
+          <h3>Guardado no Mês Selecionado</h3>
+          <div class="value val-accent" id="cofreGuardadoMes">R$ 0,00</div>
+          <div class="sub" id="cofreSubMes">Entradas no cofre no mês</div>
+        </div>
+        <div class="card">
+          <h3>Resgatado no Mês Selecionado</h3>
+          <div class="value val-amber" id="cofreResgatadoMes">R$ 0,00</div>
+          <div class="sub">Valores devolvidos ao Em Conta</div>
+        </div>
+        <div class="card">
+          <h3>Saldo Atual Em Conta</h3>
+          <div class="value val-green" id="cofreEmConta">R$ 0,00</div>
+          <div class="sub">Já descontando o Total no Cofre</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-bottom: 12px;">Registrar Movimento no Cofre</h3>
+        <form id="formCofre" class="form-grid">
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="cofreData" required />
+          </div>
+          <div class="form-group">
+            <label>Operação</label>
+            <select id="cofreTipo">
+              <option value="guardar">Guardar no Cofre (Subtrai do Em Conta)</option>
+              <option value="resgatar">Resgatar do Cofre (Devolve ao Em Conta)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Descrição / Objetivo</label>
+            <input type="text" id="cofreDescricao" placeholder="Ex: Reserva de emergência, PC novo, Viagem..." required />
+          </div>
+          <div class="form-group">
+            <label>Valor (R$)</label>
+            <input type="number" id="cofreValor" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button type="submit">Salvar no Cofre</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <h3 style="margin: 0;">Histórico de Movimentos do Cofre</h3>
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="cofreMostrarTodosMeses" onchange="renderizarPaginaCofre()" />
+            Mostrar histórico completo (todos os meses)
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Descrição / Objetivo</th>
+                <th>Operação</th>
+                <th>Competência</th>
+                <th>Valor</th>
+                <th>Gerenciar</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCofre"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     // Cole aqui a URL do seu Web App do Google Apps Script
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmp5x34J8bzzmLoE-aubr1cO4DBIPy__IhIHubtLtQssOdXycAcbPHr2Cawo-DyrEf/exec";
+    const APPS_SCRIPT_URL = "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI";
 
     const STORAGE_KEYS = {
       ULTIMO_MES: "cf_ultimo_mes_referencia",
@@ -599,6 +708,7 @@
     ];
     let listaContasFixas = [];
     let listaGastosPorFora = [];
+    let listaCofre = [];
 
     function salvarMesReferencia(mes) {
       if (!mes) return;
@@ -609,6 +719,7 @@
       document.getElementById("filtroMesFaturas").value = mes;
       document.getElementById("filtroMesFixas").value = mes;
       document.getElementById("filtroMesPorFora").value = mes;
+      document.getElementById("filtroMesCofre").value = mes;
     }
 
     function navegarMes(inputId, deltaMeses) {
@@ -634,11 +745,13 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
     }
 
     (function init() {
       const hoje = new Date();
       document.getElementById("dataMovimento").valueAsDate = hoje;
+      document.getElementById("cofreData").valueAsDate = hoje;
       const compPadrao = calcularCompetenciaFatura(hoje.toISOString().split("T")[0], 26, 0);
       const mesAtualIso = hoje.toISOString().substring(0, 7);
 
@@ -682,6 +795,10 @@
         salvarMesReferencia(this.value);
         renderizarPaginaPorFora();
       });
+      document.getElementById("filtroMesCofre").addEventListener("change", function() {
+        salvarMesReferencia(this.value);
+        renderizarPaginaCofre();
+      });
 
       // Filtros de pesquisa, categoria e período de data (Visão Geral)
       document.getElementById("buscaMovimentos").addEventListener("input", renderizar);
@@ -721,19 +838,23 @@
       const pag2 = document.getElementById("paginaFaturas");
       const pag3 = document.getElementById("paginaContasFixas");
       const pag4 = document.getElementById("paginaPorFora");
+      const pag5 = document.getElementById("paginaCofre");
       const btn1 = document.getElementById("tabBtnVisaoGeral");
       const btn2 = document.getElementById("tabBtnFaturas");
       const btn3 = document.getElementById("tabBtnContasFixas");
       const btn4 = document.getElementById("tabBtnPorFora");
+      const btn5 = document.getElementById("tabBtnCofre");
 
       pag1.style.display = "none";
       pag2.style.display = "none";
       pag3.style.display = "none";
       pag4.style.display = "none";
+      pag5.style.display = "none";
       btn1.classList.remove("active");
       btn2.classList.remove("active");
       btn3.classList.remove("active");
       btn4.classList.remove("active");
+      btn5.classList.remove("active");
 
       if (pagina === "faturas") {
         pag2.style.display = "block";
@@ -747,6 +868,10 @@
         pag4.style.display = "block";
         btn4.classList.add("active");
         renderizarPaginaPorFora();
+      } else if (pagina === "cofre") {
+        pag5.style.display = "block";
+        btn5.classList.add("active");
+        renderizarPaginaCofre();
       } else {
         pag1.style.display = "block";
         btn1.classList.add("active");
@@ -872,14 +997,12 @@
         const catLower = catItem.toLowerCase();
         const cartaoLower = String(item.cartao_conta || "").toLowerCase();
 
-        // Formatos de data para pesquisa (YYYY-MM-DD e DD/MM/YYYY)
         let dataBr = dataIso;
         if (/^\d{4}-\d{2}-\d{2}$/.test(dataIso)) {
           const p = dataIso.split("-");
           dataBr = `${p[2]}/${p[1]}/${p[0]}`;
         }
 
-        // Formatos de valor para pesquisa (ex: 68,11 | 68.11 | R$ 68,11)
         const valNum = parseFloat(item.valor_total) || 0;
         const valFix2 = valNum.toFixed(2);
         const valVirgula = valFix2.replace(".", ",");
@@ -1025,6 +1148,20 @@
       return resultado;
     }
 
+    function calcularSaldoTotalCofre() {
+      let saldoCofre = 0;
+      listaCofre.forEach(item => {
+        const val = parseFloat(item.valor) || 0;
+        const tipoOp = String(item.tipo_cofre || "guardar").trim().toLowerCase();
+        if (tipoOp === "resgatar") {
+          saldoCofre -= val;
+        } else {
+          saldoCofre += val;
+        }
+      });
+      return saldoCofre;
+    }
+
     function calcularSaldoGlobalEmConta(cartaoFiltro = "TODOS") {
       let totalRecebimentos = 0;
       let totalDebitosGlobais = 0;
@@ -1048,7 +1185,8 @@
         }
       });
 
-      return totalRecebimentos - totalDebitosGlobais - totalPagosGlobais;
+      const saldoCofre = (cartaoFiltro === "TODOS") ? calcularSaldoTotalCofre() : 0;
+      return totalRecebimentos - totalDebitosGlobais - totalPagosGlobais - saldoCofre;
     }
 
     document.getElementById("formCartao").addEventListener("submit", async function(e) {
@@ -1215,6 +1353,7 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         statusEl.textContent = `Atualizando pagamento de "${itemFixa.descricao}"...`;
@@ -1345,6 +1484,7 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         statusEl.textContent = `Atualizando pagamento de "${itemPF.descricao}"...`;
@@ -1364,6 +1504,95 @@
           setTimeout(carregarDados, 1800);
         } catch (err) {
           statusEl.textContent = "Erro ao registrar pagamento do gasto por fora: " + err.message;
+        }
+      }
+    }
+
+    // --- Handlers da Página: Cofre ---
+    document.getElementById("formCofre").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      const dataMov = document.getElementById("cofreData").value;
+      const tipoOp = document.getElementById("cofreTipo").value;
+      const descricao = document.getElementById("cofreDescricao").value.trim();
+      const valor = parseFloat(document.getElementById("cofreValor").value);
+
+      if (!dataMov || !descricao || isNaN(valor) || valor <= 0) return;
+
+      const saldoCofreAtual = calcularSaldoTotalCofre();
+      if (tipoOp === "resgatar" && valor > saldoCofreAtual) {
+        if (!confirm(`O valor de resgate (${formatarMoeda(valor)}) é maior que o saldo atual no Cofre (${formatarMoeda(saldoCofreAtual)}). Deseja continuar mesmo assim?`)) {
+          return;
+        }
+      }
+
+      const novoItemCofre = {
+        id: "cofre-" + Date.now(),
+        data_movimento: dataMov,
+        descricao: descricao,
+        tipo_cofre: tipoOp,
+        valor: valor,
+        competencia_pagamento: dataMov.substring(0, 7)
+      };
+
+      listaCofre.push(novoItemCofre);
+      document.getElementById("formCofre").reset();
+      document.getElementById("cofreData").value = dataMov;
+      document.getElementById("cofreTipo").value = tipoOp;
+
+      renderizar();
+      renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
+      renderizarPaginaPorFora();
+      renderizarPaginaCofre();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Registrando movimento no Cofre...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "add_cofre", cofre_item: novoItemCofre })
+          });
+          statusEl.textContent = tipoOp === "guardar"
+            ? "Valor guardado no Cofre e subtraído do Em Conta!"
+            : "Valor resgatado do Cofre e devolvido ao Em Conta!";
+          setTimeout(carregarDados, 1800);
+        } catch (err) {
+          statusEl.textContent = "Erro ao salvar no Cofre: " + err.message;
+        }
+      } else {
+        statusEl.textContent = "Movimento registrado localmente no Cofre.";
+      }
+    });
+
+    async function excluirMovimentoCofre(cofreId) {
+      const statusEl = document.getElementById("statusMsg");
+      if (!confirm("Deseja excluir este registro do Cofre? O saldo Em Conta será recalculado automaticamente.")) {
+        return;
+      }
+
+      listaCofre = listaCofre.filter(item => String(item.id).trim() !== String(cofreId).trim());
+      renderizar();
+      renderizarPaginaFaturas();
+      renderizarPaginaContasFixas();
+      renderizarPaginaPorFora();
+      renderizarPaginaCofre();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Removendo registro do Cofre na planilha...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "delete_cofre", id: cofreId })
+          });
+          statusEl.textContent = "Registro removido do Cofre!";
+          setTimeout(carregarDados, 1800);
+        } catch (err) {
+          statusEl.textContent = "Erro ao remover registro do Cofre: " + err.message;
         }
       }
     }
@@ -1446,6 +1675,7 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         try {
@@ -1496,6 +1726,7 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
 
       if (APPS_SCRIPT_URL.startsWith("http")) {
         statusEl.textContent = `Atualizando fatura de ${cartaoAlvo} na planilha...`;
@@ -1526,6 +1757,7 @@
         renderizarPaginaFaturas();
         renderizarPaginaContasFixas();
         renderizarPaginaPorFora();
+        renderizarPaginaCofre();
         return;
       }
       statusEl.textContent = "Sincronizando dados...";
@@ -1545,6 +1777,9 @@
         if (json && Array.isArray(json.gastos_por_fora)) {
           listaGastosPorFora = json.gastos_por_fora;
         }
+        if (json && Array.isArray(json.cofre)) {
+          listaCofre = json.cofre;
+        }
         statusEl.textContent = "Dados atualizados.";
         setTimeout(() => statusEl.textContent = "", 2000);
       } catch (err) {
@@ -1554,6 +1789,7 @@
       renderizarPaginaFaturas();
       renderizarPaginaContasFixas();
       renderizarPaginaPorFora();
+      renderizarPaginaCofre();
     }
 
     function formatarMoeda(v) {
@@ -1566,6 +1802,7 @@
       const cartaoFiltro = document.getElementById("filtroCartao").value;
 
       const saldoEmConta = calcularSaldoGlobalEmConta(cartaoFiltro);
+      const saldoTotalCofre = calcularSaldoTotalCofre();
 
       let sumFaturaAtual = 0;
       let sumFaturaAtualPendente = 0;
@@ -1641,7 +1878,12 @@
       elEmConta.textContent = formatarMoeda(saldoEmConta);
       elEmConta.className = "value " + (saldoEmConta >= 0 ? "val-green" : "val-red");
 
-      // Atualiza opções de categoria com base nos registros da competência e aplica filtros extras
+      const elCofreCard = document.getElementById("totalGuardadoCofreCard");
+      if (elCofreCard) {
+        elCofreCard.textContent = formatarMoeda(saldoTotalCofre);
+        elCofreCard.className = "value " + (saldoTotalCofre >= 0 ? "val-teal" : "val-red");
+      }
+
       atualizarOpcoesCategorias("filtroCategoria", registrosTabela);
       const termoBusca = document.getElementById("buscaMovimentos").value;
       const categoriaFiltro = document.getElementById("filtroCategoria").value;
@@ -1862,7 +2104,6 @@
       elEmConta.textContent = formatarMoeda(saldoEmContaGlobal);
       elEmConta.className = "value " + (saldoEmContaGlobal >= 0 ? "val-green" : "val-red");
 
-      // Atualiza opções de categoria e aplica filtros extras na tabela detalhada de faturas
       atualizarOpcoesCategorias("filtroCategoriaFaturas", itensDetalhe);
       const termoBuscaFat = document.getElementById("buscaFaturasDetalhe").value;
       const categoriaFiltroFat = document.getElementById("filtroCategoriaFaturas").value;
@@ -2085,6 +2326,80 @@
           tbodyCadastro.appendChild(tr);
         });
       }
+    }
+
+    function renderizarPaginaCofre() {
+      const mesFiltro = document.getElementById("filtroMesCofre").value;
+      const mostrarTodos = document.getElementById("cofreMostrarTodosMeses").checked;
+      const saldoTotalCofre = calcularSaldoTotalCofre();
+      const saldoEmContaGlobal = calcularSaldoGlobalEmConta("TODOS");
+
+      let guardadoMes = 0;
+      let resgatadoMes = 0;
+
+      const itensExibir = [];
+
+      listaCofre.forEach(item => {
+        const val = parseFloat(item.valor) || 0;
+        const tipoOp = String(item.tipo_cofre || "guardar").trim().toLowerCase();
+        const comp = normalizarCompetencia(item.competencia_pagamento || item.data_movimento);
+
+        if (comp === mesFiltro) {
+          if (tipoOp === "resgatar") {
+            resgatadoMes += val;
+          } else {
+            guardadoMes += val;
+          }
+        }
+
+        if (mostrarTodos || comp === mesFiltro) {
+          itensExibir.push({ ...item, _comp: comp, _tipo: tipoOp, _val: val });
+        }
+      });
+
+      const elSaldoCofre = document.getElementById("cofreSaldoTotal");
+      elSaldoCofre.textContent = formatarMoeda(saldoTotalCofre);
+      elSaldoCofre.className = "value " + (saldoTotalCofre >= 0 ? "val-teal" : "val-red");
+
+      document.getElementById("cofreGuardadoMes").textContent = formatarMoeda(guardadoMes);
+      document.getElementById("cofreSubMes").textContent = `Referência ${mesFiltro.split("-").reverse().join("/")}`;
+      document.getElementById("cofreResgatadoMes").textContent = formatarMoeda(resgatadoMes);
+
+      const elEmConta = document.getElementById("cofreEmConta");
+      elEmConta.textContent = formatarMoeda(saldoEmContaGlobal);
+      elEmConta.className = "value " + (saldoEmContaGlobal >= 0 ? "val-green" : "val-red");
+
+      const tbody = document.getElementById("tabelaCofre");
+      tbody.innerHTML = "";
+
+      if (itensExibir.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Nenhum movimento no Cofre para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      itensExibir.sort((a, b) => String(b.data_movimento).localeCompare(String(a.data_movimento)));
+
+      itensExibir.forEach(it => {
+        const isResgate = it._tipo === "resgatar";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="nowrap">${String(it.data_movimento).split("T")[0]}</td>
+          <td><strong>${it.descricao}</strong></td>
+          <td class="nowrap">
+            <span class="badge ${isResgate ? 'badge-cofre-out' : 'badge-cofre-in'}">
+              ${isResgate ? 'Resgatado do Cofre' : 'Guardado no Cofre'}
+            </span>
+          </td>
+          <td class="nowrap">${it._comp.split("-").reverse().join("/")}</td>
+          <td class="nowrap" style="font-weight: 600; color: ${isResgate ? 'var(--amber)' : 'var(--teal)'};">
+            ${isResgate ? '- ' : '+ '}${formatarMoeda(it._val)}
+          </td>
+          <td class="nowrap">
+            <button type="button" class="delete-outline sm" onclick="excluirMovimentoCofre('${it.id}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
   </script>
 </body>
