@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle Financeiro</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+    button { background: var(--accent); color: #0f172a; font-weight: 600; cursor: pointer; border: none; }
+    button:hover { opacity: 0.9; }
+    button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h3 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+    .card .value { font-size: 1.6rem; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.8rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-debito { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge-debito_parcelado { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .badge-credito { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .status-msg { font-size: 0.85rem; color: var(--accent); margin-top: 8px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; color: var(--muted); }
+    .pill strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Controle de Gastos (Dia de Pagamento: 05)</h1>
+        <small style="color: var(--muted);">Base sincronizada com Google Sheets • Virada personalizada por Cartão/Conta</small>
+      </div>
+      <div class="controls">
+        <label for="filtroCartao">Cartão/Conta:</label>
+        <select id="filtroCartao">
+          <option value="TODOS">Todos</option>
+        </select>
+        <label for="filtroMes">Competência (Pgto dia 05):</label>
+        <input type="month" id="filtroMes" />
+        <button class="secondary" onclick="carregarDados()">Atualizar</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Total do Mês (Dia 05)</h3>
+        <div class="value" id="totalMes">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <h3>Débito à Vista</h3>
+        <div class="value" id="totalDebito">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <h3>Débito Parcelado</h3>
+        <div class="value" id="totalDebitoParcelado">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <h3>Crédito (Fatura)</h3>
+        <div class="value" id="totalCredito">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="margin-bottom: 12px;">Cadastrar Cartão / Conta (Dia de Virada)</h3>
+      <form id="formCartao" class="form-grid">
+        <div class="form-group">
+          <label>Nome do Cartão ou Conta</label>
+          <input type="text" id="nomeCartao" placeholder="Ex: Nubank, Inter, Cartão 1" required />
+        </div>
+        <div class="form-group">
+          <label>Dia de Virada (1 a 31)</label>
+          <input type="number" id="diaVirada" min="1" max="31" value="26" required />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit" class="secondary">Adicionar Cartão/Conta</button>
+        </div>
+      </form>
+      <div id="listaCartoesPills" class="pill-list"></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="margin-bottom: 12px;">Novo Movimento</h3>
+      <form id="formGasto" class="form-grid">
+        <div class="form-group">
+          <label>Data do Movimento</label>
+          <input type="date" id="dataMovimento" required />
+        </div>
+        <div class="form-group">
+          <label>Cartão / Conta</label>
+          <select id="cartaoConta" required></select>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <input type="text" id="descricao" placeholder="Ex: Mercado, Monitor..." required />
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <input type="text" id="categoria" placeholder="Ex: Alimentação, Lazer" required />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select id="tipo" onchange="toggleParcelas()">
+            <option value="debito">Débito</option>
+            <option value="debito_parcelado">Débito Parcelado</option>
+            <option value="credito">Crédito</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Valor Total (R$)</label>
+          <input type="number" id="valorTotal" step="0.01" min="0.01" placeholder="0.00" required />
+        </div>
+        <div class="form-group" id="grupoParcelas" style="display: none;">
+          <label>Qtd. Parcelas</label>
+          <input type="number" id="parcelas" min="1" max="48" value="1" />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">Salvar Movimento</button>
+        </div>
+      </form>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <h3>Movimentos da Competência Selecionada</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Data Compra</th>
+            <th>Cartão/Conta</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Tipo</th>
+            <th>Parcela</th>
+            <th>Valor da Parcela</th>
+            <th>Pgto (Dia 05)</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaCorpo"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Cole aqui a URL do seu Web App do Google Apps Script
+    const APPS_SCRIPT_URL = "COLE_SUA_URL_DO_APPS_SCRIPT_AQUI";
+
+    let todosRegistros = [];
+    let listaCartoes = [
+      { id: "default-1", nome: "Conta Principal", dia_virada: 26 }
+    ];
+
+    (function init() {
+      const hoje = new Date();
+      document.getElementById("dataMovimento").valueAsDate = hoje;
+      const compAtual = calcularCompetencia(hoje.toISOString().split("T")[0], 26, 0);
+      document.getElementById("filtroMes").value = compAtual;
+      document.getElementById("filtroMes").addEventListener("change", renderizar);
+      document.getElementById("filtroCartao").addEventListener("change", renderizar);
+      atualizarSelectCartoes();
+      carregarDados();
+    })();
+
+    function toggleParcelas() {
+      const tipo = document.getElementById("tipo").value;
+      const grupo = document.getElementById("grupoParcelas");
+      if (tipo === "debito_parcelado" || tipo === "credito") {
+        grupo.style.display = "flex";
+      } else {
+        grupo.style.display = "none";
+        document.getElementById("parcelas").value = 1;
+      }
+    }
+
+    function atualizarSelectCartoes() {
+      const selForm = document.getElementById("cartaoConta");
+      const selFiltro = document.getElementById("filtroCartao");
+      const pills = document.getElementById("listaCartoesPills");
+
+      const valAtualFiltro = selFiltro.value;
+      selForm.innerHTML = "";
+      selFiltro.innerHTML = '<option value="TODOS">Todos</option>';
+      pills.innerHTML = "";
+
+      listaCartoes.forEach(c => {
+        const opt1 = document.createElement("option");
+        opt1.value = c.nome;
+        opt1.textContent = `${c.nome} (Vira dia ${String(c.dia_virada).padStart(2, "0")})`;
+        selForm.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = c.nome;
+        opt2.textContent = c.nome;
+        selFiltro.appendChild(opt2);
+
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.innerHTML = `<strong>${c.nome}</strong> • Virada dia ${String(c.dia_virada).padStart(2, "0")}`;
+        pills.appendChild(pill);
+      });
+
+      if ([...selFiltro.options].some(o => o.value === valAtualFiltro)) {
+        selFiltro.value = valAtualFiltro;
+      }
+    }
+
+    /**
+     * Regra de Virada Personalizada por Cartão/Conta + Pagamento dia 05 do mês seguinte:
+     * Ex.: Cartão vira dia 26:
+     * - Compra até dia 26/11 (inclusive) -> mes + 1 -> cobrado em 05/12.
+     * - Compra após dia 26/11 (ex.: 27/11) -> mes + 2 -> cobrado em 05/01.
+     * - Parcelas seguintes somam +1 mês cada.
+     */
+    function calcularCompetencia(dataStr, diaVirada, offsetMeses) {
+      const [anoStr, mesStr, diaStr] = dataStr.split("-");
+      let ano = parseInt(anoStr, 10);
+      let mes = parseInt(mesStr, 10); // 1 a 12
+      const dia = parseInt(diaStr, 10);
+      const virada = parseInt(diaVirada, 10) || 26;
+
+      // Toda fatura fechada no mês é paga no dia 05 do mês seguinte (+1)
+      mes += 1;
+
+      // Se comprou após o dia de virada, já entra na fatura do ciclo seguinte (+1)
+      if (dia > virada) {
+        mes += 1;
+      }
+
+      mes += offsetMeses;
+
+      while (mes > 12) {
+        mes -= 12;
+        ano += 1;
+      }
+      return `${ano}-${String(mes).padStart(2, "0")}`;
+    }
+
+    document.getElementById("formCartao").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      const nome = document.getElementById("nomeCartao").value.trim();
+      const diaVirada = parseInt(document.getElementById("diaVirada").value, 10);
+
+      if (!nome) return;
+
+      const novoCartao = {
+        id: "card-" + Date.now(),
+        nome: nome,
+        dia_virada: diaVirada
+      };
+
+      listaCartoes.push(novoCartao);
+      atualizarSelectCartoes();
+      document.getElementById("formCartao").reset();
+      document.getElementById("diaVirada").value = 26;
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        statusEl.textContent = "Salvando cartão/conta na planilha...";
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "add_cartao", cartao: novoCartao })
+          });
+          statusEl.textContent = "Cartão/Conta cadastrado com sucesso!";
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao salvar cartão: " + err.message;
+        }
+      } else {
+        statusEl.textContent = "Cartão adicionado localmente (configure APPS_SCRIPT_URL para salvar no Sheets).";
+      }
+    });
+
+    document.getElementById("formGasto").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("statusMsg");
+      statusEl.textContent = "Processando lançamentos...";
+
+      const dataMovimento = document.getElementById("dataMovimento").value;
+      const cartaoNome = document.getElementById("cartaoConta").value;
+      const descricao = document.getElementById("descricao").value.trim();
+      const categoria = document.getElementById("categoria").value.trim();
+      const tipo = document.getElementById("tipo").value;
+      const valorTotal = parseFloat(document.getElementById("valorTotal").value);
+      const qtdParcelas = tipo === "debito" ? 1 : parseInt(document.getElementById("parcelas").value, 10) || 1;
+
+      const cartaoObj = listaCartoes.find(c => c.nome === cartaoNome);
+      const diaVirada = cartaoObj ? parseInt(cartaoObj.dia_virada, 10) : 26;
+
+      const valorParcela = Number((valorTotal / qtdParcelas).toFixed(2));
+      const baseId = Date.now();
+      const novosItens = [];
+
+      for (let i = 0; i < qtdParcelas; i++) {
+        const comp = calcularCompetencia(dataMovimento, diaVirada, i);
+        novosItens.push({
+          id: `${baseId}-${i + 1}`,
+          data_movimento: dataMovimento,
+          descricao: descricao,
+          categoria: categoria,
+          cartao_conta: cartaoNome,
+          tipo: tipo,
+          valor_total: valorParcela,
+          parcelas_total: qtdParcelas,
+          parcela_atual: i + 1,
+          competencia_pagamento: comp,
+          status: "Pendente"
+        });
+      }
+
+      todosRegistros.push(...novosItens);
+      renderizar();
+
+      if (APPS_SCRIPT_URL.startsWith("http")) {
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(novosItens)
+          });
+          statusEl.textContent = "Movimento salvo na planilha com sucesso!";
+          document.getElementById("formGasto").reset();
+          document.getElementById("dataMovimento").value = dataMovimento;
+          document.getElementById("cartaoConta").value = cartaoNome;
+          toggleParcelas();
+          setTimeout(carregarDados, 1500);
+        } catch (err) {
+          statusEl.textContent = "Erro ao enviar para o Sheets: " + err.message;
+        }
+      } else {
+        statusEl.textContent = "Modo local (configure APPS_SCRIPT_URL para salvar no Sheets).";
+      }
+    });
+
+    async function carregarDados() {
+      const statusEl = document.getElementById("statusMsg");
+      if (!APPS_SCRIPT_URL.startsWith("http")) {
+        renderizar();
+        return;
+      }
+      statusEl.textContent = "Sincronizando dados...";
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+        if (json && Array.isArray(json.lancamentos)) {
+          todosRegistros = json.lancamentos;
+        }
+        if (json && Array.isArray(json.cartoes) && json.cartoes.length > 0) {
+          listaCartoes = json.cartoes;
+          atualizarSelectCartoes();
+        }
+        statusEl.textContent = "Dados atualizados.";
+        setTimeout(() => statusEl.textContent = "", 2000);
+      } catch (err) {
+        statusEl.textContent = "Falha ao sincronizar: " + err.message;
+      }
+      renderizar();
+    }
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function renderizar() {
+      const mesFiltro = document.getElementById("filtroMes").value;
+      const cartaoFiltro = document.getElementById("filtroCartao").value;
+
+      const filtrados = todosRegistros.filter(r => {
+        const matchMes = String(r.competencia_pagamento).startsWith(mesFiltro);
+        const matchCartao = cartaoFiltro === "TODOS" || r.cartao_conta === cartaoFiltro;
+        return matchMes && matchCartao;
+      });
+
+      let sumTotal = 0, sumDeb = 0, sumDebParc = 0, sumCred = 0;
+      const tbody = document.getElementById("tabelaCorpo");
+      tbody.innerHTML = "";
+
+      filtrados.forEach(item => {
+        const val = parseFloat(item.valor_total) || 0;
+        sumTotal += val;
+        if (item.tipo === "debito") sumDeb += val;
+        if (item.tipo === "debito_parcelado") sumDebParc += val;
+        if (item.tipo === "credito") sumCred += val;
+
+        const tr = document.createElement("tr");
+        const labelTipo = item.tipo === "debito" ? "Débito" : (item.tipo === "debito_parcelado" ? "Débito Parc." : "Crédito");
+        tr.innerHTML = `
+          <td>${String(item.data_movimento).split("T")[0]}</td>
+          <td><strong>${item.cartao_conta || "-"}</strong></td>
+          <td>${item.descricao}</td>
+          <td>${item.categoria}</td>
+          <td><span class="badge badge-${item.tipo}">${labelTipo}</span></td>
+          <td>${item.parcela_atual}/${item.parcelas_total}</td>
+          <td>${formatarMoeda(val)}</td>
+          <td>05/${String(item.competencia_pagamento).split("-").reverse().join("/")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("totalMes").textContent = formatarMoeda(sumTotal);
+      document.getElementById("totalDebito").textContent = formatarMoeda(sumDeb);
+      document.getElementById("totalDebitoParcelado").textContent = formatarMoeda(sumDebParc);
+      document.getElementById("totalCredito").textContent = formatarMoeda(sumCred);
+    }
+  </script>
+</body>
+</html>
