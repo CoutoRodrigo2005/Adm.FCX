@@ -390,8 +390,12 @@
 
     /**
      * Regra para Fatura (Crédito / Débito Parcelado):
-     * - Compra até o dia de virada (inclusive) -> vence dia 05 do mês seguinte (+1).
-     * - Compra após o dia de virada -> vence dia 05 do mês subsequente (+2).
+     * - Quando diaVirada > 5 (ex.: vira dia 26):
+     *   - Compra até dia 26/11 -> fecha em novembro e vence dia 05/12 (+1 mês).
+     *   - Compra após dia 26/11 (ex.: 27/11) -> fecha em dezembro e vence dia 05/01 (+2 meses).
+     * - Quando diaVirada <= 5 (ex.: vira dia 03 e vence dia 05 do mesmo mês):
+     *   - Compra até dia 03/08 -> fecha em 03/08 e vence dia 05/08 (+0 meses).
+     *   - Compra após dia 03/08 (ex.: 18/08) -> fecha em 03/09 e vence dia 05/09 (+1 mês).
      * - Parcelas seguintes somam +1 mês cada.
      */
     function calcularCompetenciaFatura(dataStr, diaVirada, offsetMeses) {
@@ -401,7 +405,12 @@
       const dia = parseInt(diaStr, 10);
       const virada = parseInt(diaVirada, 10) || 26;
 
-      mes += 1;
+      // Se a virada é após o dia 05 (ex.: dia 26), o pagamento do dia 05 ocorre no mês seguinte ao fechamento (+1).
+      // Se a virada é até o dia 05 (ex.: dia 03), o pagamento do dia 05 ocorre no próprio mês do fechamento (+0).
+      if (virada > 5) {
+        mes += 1;
+      }
+
       if (dia > virada) {
         mes += 1;
       }
@@ -751,10 +760,8 @@
       const vencimentoFormatado = `05/${mesFiltro.split("-").reverse().join("/")}`;
       const saldoEmContaGlobal = calcularSaldoGlobalEmConta("TODOS");
 
-      // Agrupa lançamentos de fatura da competência por Cartão/Conta
       const mapaCartoes = {};
 
-      // Garante que cartões cadastrados apareçam se filtrados ou se tiverem lançamentos
       listaCartoes.forEach(c => {
         mapaCartoes[c.nome] = {
           nome: c.nome,
@@ -804,7 +811,6 @@
         }
       });
 
-      // Renderiza Cards Individuais de cada Cartão/Conta
       const gridContainer = document.getElementById("gridFaturasCartoes");
       gridContainer.innerHTML = "";
 
@@ -884,7 +890,6 @@
         gridContainer.innerHTML = `<div class="card" style="grid-column: 1 / -1; color: var(--muted);">Nenhuma fatura encontrada para os filtros selecionados.</div>`;
       }
 
-      // Atualiza Resumo Superior da Página de Faturas
       document.getElementById("fatPageTotalGeral").textContent = formatarMoeda(sumGeral);
       document.getElementById("fatPageSubVenc").textContent = `Vencimento ${vencimentoFormatado}`;
       document.getElementById("fatPageTotalPendente").textContent = formatarMoeda(sumPendente);
@@ -894,7 +899,6 @@
       elEmConta.textContent = formatarMoeda(saldoEmContaGlobal);
       elEmConta.className = "value " + (saldoEmContaGlobal >= 0 ? "val-green" : "val-red");
 
-      // Renderiza Tabela de Detalhes das Faturas
       const tbodyDet = document.getElementById("tabelaFaturasDetalhe");
       tbodyDet.innerHTML = "";
 
